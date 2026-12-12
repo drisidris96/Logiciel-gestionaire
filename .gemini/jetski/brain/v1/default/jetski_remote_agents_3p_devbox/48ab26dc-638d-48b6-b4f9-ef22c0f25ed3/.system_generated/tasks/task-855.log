@@ -1,0 +1,815 @@
+.....................F.F                                                 [100%]
+=================================== FAILURES ===================================
+___ test_customers_crud_credit_settlement_attachments_statement_and_exports ____
+
+client = <starlette.testclient.TestClient object at 0x7fc303a24860>
+
+    def test_customers_crud_credit_settlement_attachments_statement_and_exports(
+        client: TestClient,
+    ) -> None:
+        admin = _auth(client, "admin", "SmartGestion@2026")
+        cashier = _auth(client, "cashier", "Cashier@2026")
+    
+        # RBAC: Cashier lacks partners.manage
+        assert client.get("/api/v1/customers", headers=cashier).status_code == 403
+    
+        # Create customer with opening receivable debt and credit limit
+        c_res = client.post(
+            "/api/v1/customers",
+            headers=admin,
+            json={
+                "full_name": "مؤسسة الأفق للتوزيع التجاري",
+                "phone": "+213551223344",
+                "email": "contact@horizon-dz.local",
+                "address": "المنطقة الصناعية رويبة، الجزائر",
+                "national_id_number": "1988160123456",
+                "category": "wholesale",
+                "opening_balance": "20000.00",
+                "credit_limit": "80000.00",
+                "notes": "زبون جملة معتمد",
+            },
+        )
+        assert c_res.status_code == 201, c_res.text
+        cust = c_res.json()
+        assert cust["code"].startswith("CUS-")
+        assert Decimal(cust["opening_balance"]) == Decimal("20000.00")
+        assert Decimal(cust["current_balance"]) == Decimal("20000.00")
+        assert Decimal(cust["credit_limit"]) == Decimal("80000.00")
+    
+        # Update customer profile
+        u_res = client.post(
+            f"/api/v1/customers/{cust['id']}/update",
+            headers=admin,
+            json={
+                "full_name": "مؤسسة الأفق للتوزيع التجاري ش.ذ.م.م",
+                "phone": "+213551223344",
+                "email": "billing@horizon-dz.local",
+                "address": "المنطقة الصناعية رويبة، الجزائر",
+                "national_id_number": "1988160123456",
+                "category": "vip",
+                "credit_limit": "90000.00",
+                "notes": "تم رفع سقف الائتمان",
+                "is_archived": False,
+            },
+        )
+        assert u_res.status_code == 200, u_res.text
+        assert u_res.json()["category"] == "vip"
+        assert Decimal(u_res.json()["credit_limit"]) == Decimal("90000.00")
+    
+        # Open a cash register session for admin so we can test credit POS sale + cash debt settlement
+        regs = client.get("/api/v1/cash-registers", headers=admin).json()
+        reg = regs[0]
+        sess_res = client.post(
+            "/api/v1/cash-registers/sessions/open",
+            headers=admin,
+            json={
+                "cash_register_id": reg["id"],
+                "opening_balance": "10000.00",
+                "opening_notes": "Phase 6 test session",
+            },
+        )
+>       assert sess_res.status_code == 201, sess_res.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 201
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_phase6_finance.py:79: AssertionError
+_____________ test_all_12_analytics_reports_and_pdf_excel_exports ______________
+
+client = <starlette.testclient.TestClient object at 0x7fc3037ebc20>
+
+    def test_all_12_analytics_reports_and_pdf_excel_exports(client: TestClient) -> None:
+        admin = _auth(client, "admin", "SmartGestion@2026")
+        cashier = _auth(client, "cashier", "Cashier@2026")
+    
+        assert (
+            client.get("/api/v1/reports/analytics?report_type=sales", headers=cashier).status_code
+            == 403
+        )
+    
+        report_types = [
+            "sales",
+            "purchases",
+            "profit",
+            "expenses",
+            "inventory",
+            "customers",
+            "suppliers",
+            "cashier",
+            "user_activity",
+            "branches",
+            "products",
+            "activities",
+        ]
+        for rt in report_types:
+>           rep = client.get(f"/api/v1/reports/analytics?report_type={rt}", headers=admin)
+                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase6_finance.py:372: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/httpx/_client.py:1053: in get
+    return self.request(
+.venv/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+.venv/lib/python3.12/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_client.py:928: in send
+    raise exc
+.venv/lib/python3.12/site-packages/httpx/_client.py:922: in send
+    response.read()
+.venv/lib/python3.12/site-packages/httpx/_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/opt/pyenv/versions/3.12.16/lib/python3.12/contextlib.py:618: in close
+    self.__exit__(None, None, None)
+/opt/pyenv/versions/3.12.16/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+/opt/pyenv/versions/3.12.16/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+.venv/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/applications.py:1221: in __call__
+    await super().__call__(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+.venv/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+.venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:2965: in app
+    await route.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1936: in _handle_selected
+    await route.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1951: in _handle_selected
+    await original_route.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1379: in handle
+    await effective_context.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:179: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:165: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/fastapi/routing.py:769: in app
+    raw_response = await run_endpoint_function(
+.venv/lib/python3.12/site-packages/fastapi/routing.py:390: in run_endpoint_function
+    return await run_in_threadpool(
+.venv/lib/python3.12/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:251: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/reports.py:747: in get_analytics_report
+    return _build_report_payload(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+db = <sqlalchemy.orm.session.Session object at 0x7fc30325de80>
+ctx = AuthContext(user=<app.models.user.User object at 0x7fc302f2f440>, active_organization_id='ccc6cace-e8bb-401c-b1b0-c029...es.manage', 'roles.manage', 'settings.manage', 'travel.manage', 'users.manage', 'users.view'], allowed_branch_ids=None)
+
+    def _build_report_payload(
+        db: Session,
+        ctx: AuthContext,
+        *,
+        report_type: ReportTypeLiteral,
+        date_from: date | None,
+        date_to: date | None,
+        branch_id: str | None,
+        business_activity_id: str | None,
+    ) -> AnalyticsReportResponse:
+        org_id = ctx.active_organization_id
+        if branch_id:
+            _ensure_branch_allowed(ctx, branch_id)
+        dt_start, dt_end = _date_bounds(date_from, date_to)
+    
+        branches = {
+            b.id: b for b in db.scalars(select(Branch).where(Branch.organization_id == org_id)).all()
+        }
+        users = {
+            u.id: u.full_name
+            for u in db.scalars(select(User).where(User.organization_id == org_id)).all()
+        }
+        df_str = date_from.isoformat() if date_from else None
+        dt_str = date_to.isoformat() if date_to else None
+    
+        if report_type == "sales":
+            sq = select(Sale).where(Sale.organization_id == org_id)
+            if ctx.allowed_branch_ids is not None:
+                sq = sq.where(Sale.branch_id.in_(ctx.allowed_branch_ids))
+            if branch_id:
+                sq = sq.where(Sale.branch_id == branch_id)
+            if business_activity_id:
+                sq = sq.where(Sale.business_activity_id == business_activity_id)
+            if dt_start:
+                sq = sq.where(Sale.sold_at >= dt_start)
+            if dt_end:
+                sq = sq.where(Sale.sold_at <= dt_end)
+            sales = list(db.scalars(sq.order_by(Sale.sold_at.desc()).limit(250)).all())
+            custs = {
+                c.id: c.full_name
+                for c in db.scalars(select(Customer).where(Customer.organization_id == org_id)).all()
+            }
+            active_s = [s for s in sales if s.status in ("completed", "partially_paid", "credit")]
+            tot_rev = _quant2(sum((Decimal(str(s.total_amount)) for s in active_s), Decimal("0.00")))
+            tot_paid = _quant2(sum((Decimal(str(s.paid_amount)) for s in active_s), Decimal("0.00")))
+            tot_due = _quant2(sum((Decimal(str(s.due_amount)) for s in active_s), Decimal("0.00")))
+            return AnalyticsReportResponse(
+                report_type="sales",
+                title_ar="تقرير المبيعات التفصيلي",
+                title_fr="Rapport détaillé des ventes",
+                title_en="Detailed Sales Report",
+                date_from=df_str,
+                date_to=dt_str,
+                branch_id=branch_id,
+                kpis=[
+                    _kpi("count", "عدد الفواتير", "Factures", "Invoices", str(len(sales)), is_money=False),
+                    _kpi("revenue", "صافي المبيعات", "Ventes nettes", "Net Sales", str(tot_rev)),
+                    _kpi("collected", "المحصّل", "Encaissé", "Collected", str(tot_paid)),
+                    _kpi("due", "الديون الآجلة", "Reste dû", "Credit Due", str(tot_due)),
+                ],
+                columns=[
+                    _col("invoice", "الفاتورة", "Facture", "Invoice"),
+                    _col("date", "التاريخ", "Date", "Date"),
+                    _col("customer", "الزبون", "Client", "Customer"),
+                    _col("status", "الحالة", "Statut", "Status"),
+                    _col("total", "الإجمالي", "Total", "Total", align="end", is_money=True),
+                    _col("due", "المتبقي", "Dû", "Due", align="end", is_money=True),
+                ],
+                rows=[
+                    {
+                        "invoice": s.invoice_number,
+                        "date": _fmt_dt(s.sold_at),
+                        "customer": custs.get(s.customer_id, "Walk-in") if s.customer_id else "Walk-in",
+                        "status": s.status,
+                        "total": str(_quant2(s.total_amount)),
+                        "due": str(_quant2(s.due_amount)),
+                    }
+                    for s in sales
+                ],
+            )
+    
+        if report_type == "purchases":
+            pq = select(Purchase).where(Purchase.organization_id == org_id)
+            if ctx.allowed_branch_ids is not None:
+                pq = pq.where(Purchase.branch_id.in_(ctx.allowed_branch_ids))
+            if branch_id:
+                pq = pq.where(Purchase.branch_id == branch_id)
+            if dt_start:
+                pq = pq.where(Purchase.purchased_at >= dt_start)
+            if dt_end:
+                pq = pq.where(Purchase.purchased_at <= dt_end)
+            purs = list(db.scalars(pq.order_by(Purchase.purchased_at.desc()).limit(250)).all())
+            sups = {
+                s.id: s.company_name
+                for s in db.scalars(select(Supplier).where(Supplier.organization_id == org_id)).all()
+            }
+            rec_p = [p for p in purs if p.status in ("received", "partially_paid", "paid")]
+            tot_p = _quant2(sum((Decimal(str(p.total_amount)) for p in rec_p), Decimal("0.00")))
+            paid_p = _quant2(sum((Decimal(str(p.paid_amount)) for p in rec_p), Decimal("0.00")))
+            due_p = _quant2(sum((Decimal(str(p.due_amount)) for p in rec_p), Decimal("0.00")))
+            return AnalyticsReportResponse(
+                report_type="purchases",
+                title_ar="تقرير المشتريات وفواتير الموردين",
+                title_fr="Rapport des achats fournisseurs",
+                title_en="Supplier Purchases Report",
+                date_from=df_str,
+                date_to=dt_str,
+                branch_id=branch_id,
+                kpis=[
+                    _kpi("count", "عدد الوثائق", "Documents", "Documents", str(len(purs)), is_money=False),
+                    _kpi("total", "إجمالي المستلم", "Total reçu", "Received Total", str(tot_p)),
+                    _kpi("paid", "المدفوع", "Payé", "Paid", str(paid_p)),
+                    _kpi("due", "المستحق للموردين", "Dû fournisseurs", "Payable Due", str(due_p)),
+                ],
+                columns=[
+                    _col("ref", "المرجع", "Référence", "Reference"),
+                    _col("date", "التاريخ", "Date", "Date"),
+                    _col("supplier", "المورد", "Fournisseur", "Supplier"),
+                    _col("status", "الحالة", "Statut", "Status"),
+                    _col("total", "الإجمالي", "Total", "Total", align="end", is_money=True),
+                    _col("due", "المتبقي", "Dû", "Due", align="end", is_money=True),
+                ],
+                rows=[
+                    {
+                        "ref": p.reference_number,
+                        "date": _fmt_dt(p.purchased_at),
+                        "supplier": sups.get(p.supplier_id, "—"),
+                        "status": p.status,
+                        "total": str(_quant2(p.total_amount)),
+                        "due": str(_quant2(p.due_amount)),
+                    }
+                    for p in purs
+                ],
+            )
+    
+        if report_type == "profit":
+            fin = get_financial_summary(
+                date_from=date_from, date_to=date_to, branch_id=branch_id, ctx=ctx, db=db
+            )
+            pnl_lines = [
+                ("Gross Sales (Subtotal)", str(fin.gross_sales_revenue)),
+                ("Sales Discounts (-)", str(fin.sales_discounts)),
+                ("Collected VAT / TVA (+)", str(fin.sales_tax_collected)),
+                ("Net Sales Revenue", str(fin.net_sales_revenue)),
+                ("Cost of Goods Sold (-)", str(fin.cost_of_goods_sold)),
+                ("Gross Profit", str(fin.gross_profit)),
+                ("Other Operating Income (+)", str(fin.other_income_total)),
+                ("Operating Expenses (-)", str(fin.operating_expenses_total)),
+                ("NET PROFIT", str(fin.net_profit)),
+            ]
+            return AnalyticsReportResponse(
+                report_type="profit",
+                title_ar="تقرير الأرباح والخسائر (P&L)",
+                title_fr="Compte de résultat (P&L)",
+                title_en="Profit & Loss (P&L) Statement",
+                date_from=df_str,
+                date_to=dt_str,
+                branch_id=branch_id,
+                kpis=[
+                    _kpi("rev", "صافي المبيعات", "Ventes nettes", "Net Sales", str(fin.net_sales_revenue)),
+                    _kpi("cogs", "تكلفة البضاعة المباعة", "Coût des ventes", "COGS", str(fin.cost_of_goods_sold)),
+                    _kpi("exp", "المصاريف التشغيلية", "Charges", "Expenses", str(fin.operating_expenses_total)),
+                    _kpi("net", "صافي الربح", "Résultat net", "Net Profit", str(fin.net_profit)),
+                ],
+                columns=[
+                    _col("line", "بند قائمة الدخل", "Poste comptable", "P&L Line Item"),
+                    _col("amount", "المبلغ", "Montant", "Amount", align="end", is_money=True),
+                ],
+                rows=[{"line": k, "amount": v} for k, v in pnl_lines],
+            )
+    
+        if report_type == "expenses":
+            eq = select(Expense).where(Expense.organization_id == org_id)
+            if ctx.allowed_branch_ids is not None:
+                eq = eq.where(Expense.branch_id.in_(ctx.allowed_branch_ids))
+            if branch_id:
+                eq = eq.where(Expense.branch_id == branch_id)
+            if dt_start:
+                eq = eq.where(Expense.incurred_at >= dt_start)
+            if dt_end:
+                eq = eq.where(Expense.incurred_at <= dt_end)
+            exps = list(db.scalars(eq.order_by(Expense.incurred_at.desc()).limit(250)).all())
+            tot_e = _quant2(sum((Decimal(str(e.amount)) for e in exps), Decimal("0.00")))
+            cats_cnt = len({e.category for e in exps})
+            return AnalyticsReportResponse(
+                report_type="expenses",
+                title_ar="تقرير المصاريف والنفقات",
+                title_fr="Rapport des dépenses",
+                title_en="Operating Expenses Report",
+                date_from=df_str,
+                date_to=dt_str,
+                branch_id=branch_id,
+                kpis=[
+                    _kpi("count", "عدد السندات", "Bons", "Vouchers", str(len(exps)), is_money=False),
+                    _kpi("cats", "التصنيفات", "Catégories", "Categories", str(cats_cnt), is_money=False),
+                    _kpi("total", "إجمالي المصاريف", "Total dépenses", "Total Expenses", str(tot_e)),
+                ],
+                columns=[
+                    _col("date", "التاريخ", "Date", "Date"),
+                    _col("category", "التصنيف", "Catégorie", "Category"),
+                    _col("title", "البيان", "Libellé", "Title"),
+                    _col("method", "طريقة الدفع", "Paiement", "Method"),
+                    _col("amount", "المبلغ", "Montant", "Amount", align="end", is_money=True),
+                ],
+                rows=[
+                    {
+                        "date": _fmt_dt(e.incurred_at),
+                        "category": e.category,
+                        "title": e.title,
+                        "method": e.payment_method,
+                        "amount": str(_quant2(e.amount)),
+                    }
+                    for e in exps
+                ],
+            )
+    
+        if report_type == "inventory":
+            levels, summary = _query_inventory_levels(db, ctx)
+            return AnalyticsReportResponse(
+                report_type="inventory",
+                title_ar="تقرير المخزون والتقييم المالي",
+                title_fr="Rapport des stocks & valorisation",
+                title_en="Inventory & Valuation Report",
+                date_from=df_str,
+                date_to=dt_str,
+                branch_id=branch_id,
+                kpis=[
+                    _kpi("wh", "المستودعات", "Entrepôts", "Warehouses", str(summary.warehouse_count), is_money=False),
+                    _kpi("low", "نقص المخزون", "Stock bas", "Low Stock", str(summary.low_stock_count), is_money=False),
+                    _kpi("cost", "قيمة التكلفة", "Valeur coût", "Cost Value", str(summary.total_cost_valuation)),
+                    _kpi("retail", "قيمة البيع", "Valeur vente", "Retail Value", str(summary.total_retail_valuation)),
+                ],
+                columns=[
+                    _col("sku", "SKU", "SKU", "SKU"),
+                    _col("item", "الصنف", "Article", "Item"),
+                    _col("warehouse", "المستودع", "Entrepôt", "Warehouse"),
+                    _col("qty", "الكمية", "Qté", "Qty", align="end"),
+                    _col("avg_cost", "متوسط التكلفة", "Coût moy.", "Avg Cost", align="end", is_money=True),
+                    _col("cost_val", "قيمة التكلفة", "Valeur coût", "Cost Value", align="end", is_money=True),
+                ],
+                rows=[
+                    {
+                        "sku": lv.sku,
+                        "item": lv.name_ar,
+                        "warehouse": lv.warehouse_code,
+                        "qty": str(lv.quantity_on_hand.normalize()),
+                        "avg_cost": str(_quant2(lv.average_cost)),
+                        "cost_val": str(_quant2(lv.cost_valuation)),
+                    }
+                    for lv in levels
+                ],
+            )
+    
+        if report_type == "customers":
+            cust_rows = list(
+                db.scalars(
+                    select(Customer)
+                    .where(Customer.organization_id == org_id)
+                    .order_by(Customer.current_balance.desc())
+                ).all()
+            )
+            ser_c = serialize_customers_batch(db, org_id, cust_rows)
+            tot_rec = _quant2(sum((c.current_balance for c in ser_c), Decimal("0.00")))
+            tot_cs = _quant2(sum((c.total_sales for c in ser_c), Decimal("0.00")))
+            return AnalyticsReportResponse(
+                report_type="customers",
+                title_ar="تقرير الزبائن والديون المستحقة",
+                title_fr="Rapport clients & créances",
+                title_en="Customers & Receivables Report",
+                date_from=df_str,
+                date_to=dt_str,
+                branch_id=branch_id,
+                kpis=[
+                    _kpi("count", "عدد الزبائن", "Clients", "Customers", str(len(ser_c)), is_money=False),
+                    _kpi("sales", "إجمالي مبيعاتهم", "Total ventes", "Total Sales", str(tot_cs)),
+                    _kpi("debt", "إجمالي الديون", "Créances dues", "Total Receivables", str(tot_rec)),
+                ],
+                columns=[
+                    _col("code", "الرمز", "Code", "Code"),
+                    _col("name", "الزبون", "Client", "Customer"),
+                    _col("category", "الفئة", "Catégorie", "Category"),
+                    _col("sales", "المبيعات", "Ventes", "Sales", align="end", is_money=True),
+                    _col("limit", "سقف الدين", "Plafond", "Credit Limit", align="end", is_money=True),
+                    _col("balance", "الرصيد المستحق", "Solde dû", "Balance Due", align="end", is_money=True),
+                ],
+                rows=[
+                    {
+                        "code": c.code,
+                        "name": c.full_name,
+                        "category": c.category,
+                        "sales": str(c.total_sales),
+                        "limit": str(c.credit_limit),
+                        "balance": str(c.current_balance),
+                    }
+                    for c in ser_c
+                ],
+            )
+    
+        if report_type == "suppliers":
+            sup_rows = list(
+                db.scalars(
+                    select(Supplier)
+                    .where(Supplier.organization_id == org_id)
+                    .order_by(Supplier.current_balance.desc())
+                ).all()
+            )
+            ser_s = serialize_suppliers_batch(db, org_id, sup_rows)
+            tot_pay = _quant2(sum((s.current_balance for s in ser_s), Decimal("0.00")))
+            tot_sp = _quant2(sum((s.total_purchased for s in ser_s), Decimal("0.00")))
+            return AnalyticsReportResponse(
+                report_type="suppliers",
+                title_ar="تقرير الموردين والمستحقات",
+                title_fr="Rapport fournisseurs & dettes",
+                title_en="Suppliers & Payables Report",
+                date_from=df_str,
+                date_to=dt_str,
+                branch_id=branch_id,
+                kpis=[
+                    _kpi("count", "عدد الموردين", "Fournisseurs", "Suppliers", str(len(ser_s)), is_money=False),
+                    _kpi("purchased", "إجمالي المشتريات", "Total achats", "Total Purchased", str(tot_sp)),
+                    _kpi("payable", "إجمالي المستحقات", "Dettes dues", "Total Payables", str(tot_pay)),
+                ],
+                columns=[
+                    _col("code", "الرمز", "Code", "Code"),
+                    _col("name", "المورد", "Fournisseur", "Supplier"),
+                    _col("phone", "الهاتف", "Téléphone", "Phone"),
+                    _col("purchased", "المشتريات", "Achats", "Purchased", align="end", is_money=True),
+                    _col("paid", "المدفوع", "Payé", "Paid", align="end", is_money=True),
+                    _col("balance", "الرصيد المستحق", "Solde dû", "Balance Due", align="end", is_money=True),
+                ],
+                rows=[
+                    {
+                        "code": s.code,
+                        "name": s.company_name,
+                        "phone": s.phone or "—",
+                        "purchased": str(s.total_purchased),
+                        "paid": str(s.total_paid),
+                        "balance": str(s.current_balance),
+                    }
+                    for s in ser_s
+                ],
+            )
+    
+        if report_type == "cashier":
+            cq = (
+                select(CashSession)
+                .join(CashRegister, CashRegister.id == CashSession.cash_register_id)
+                .where(CashSession.organization_id == org_id)
+            )
+            if ctx.allowed_branch_ids is not None:
+                cq = cq.where(CashRegister.branch_id.in_(ctx.allowed_branch_ids))
+            if branch_id:
+                cq = cq.where(CashRegister.branch_id == branch_id)
+            if dt_start:
+                cq = cq.where(CashSession.opened_at >= dt_start)
+            if dt_end:
+                cq = cq.where(CashSession.opened_at <= dt_end)
+            sessions = list(db.scalars(cq.order_by(CashSession.opened_at.desc()).limit(150)).all())
+            regs = {
+                r.id: r.code
+                for r in db.scalars(
+                    select(CashRegister).where(CashRegister.organization_id == org_id)
+                ).all()
+            }
+            tot_exp = _quant2(
+                sum((Decimal(str(cs.expected_closing_balance)) for cs in sessions), Decimal("0.00"))
+            )
+            tot_diff = _quant2(
+                sum(
+                    (
+                        Decimal(str(cs.difference_amount))
+                        for cs in sessions
+                        if cs.difference_amount is not None
+                    ),
+                    Decimal("0.00"),
+                )
+            )
+            return AnalyticsReportResponse(
+                report_type="cashier",
+                title_ar="تقرير جلسات الصندوق وأمناء الصناديق",
+                title_fr="Rapport des sessions de caisse",
+                title_en="Cashier & Register Sessions Report",
+                date_from=df_str,
+                date_to=dt_str,
+                branch_id=branch_id,
+                kpis=[
+                    _kpi("count", "عدد الجلسات", "Sessions", "Sessions", str(len(sessions)), is_money=False),
+                    _kpi("expected", "إجمالي المتوقع", "Solde attendu", "Expected Total", str(tot_exp)),
+                    _kpi("diff", "صافي فروقات الجرد", "Écart net", "Net Variance", str(tot_diff)),
+                ],
+                columns=[
+                    _col("register", "الصندوق", "Caisse", "Register"),
+                    _col("cashier", "أمين الصندوق", "Caissier", "Cashier"),
+                    _col("opened", "الافتتاح", "Ouverture", "Opened"),
+                    _col("status", "الحالة", "Statut", "Status"),
+                    _col("expected", "المتوقع", "Attendu", "Expected", align="end", is_money=True),
+                    _col("diff", "الفرق", "Écart", "Variance", align="end", is_money=True),
+                ],
+                rows=[
+                    {
+                        "register": regs.get(cs.cash_register_id, "—"),
+                        "cashier": users.get(cs.user_id, "—"),
+                        "opened": _fmt_dt(cs.opened_at),
+                        "status": cs.status,
+                        "expected": str(_quant2(cs.expected_closing_balance)),
+                        "diff": (
+                            str(_quant2(cs.difference_amount))
+                            if cs.difference_amount is not None
+                            else "0.00"
+                        ),
+                    }
+                    for cs in sessions
+                ],
+            )
+    
+        if report_type == "user_activity":
+            aq = select(AuditLog).where(AuditLog.organization_id == org_id)
+            if branch_id:
+                aq = aq.where(AuditLog.branch_id == branch_id)
+            if dt_start:
+                aq = aq.where(AuditLog.created_at >= dt_start)
+            if dt_end:
+                aq = aq.where(AuditLog.created_at <= dt_end)
+            logs = list(db.scalars(aq.order_by(AuditLog.created_at.desc()).limit(200)).all())
+            distinct_users = len({lg.user_id for lg in logs if lg.user_id})
+            return AnalyticsReportResponse(
+                report_type="user_activity",
+                title_ar="تقرير نشاط المستخدمين وسجل المراجعة",
+                title_fr="Rapport d'activité des utilisateurs",
+                title_en="User Activity & Audit Report",
+                date_from=df_str,
+                date_to=dt_str,
+                branch_id=branch_id,
+                kpis=[
+                    _kpi("events", "عدد العمليات", "Événements", "Events", str(len(logs)), is_money=False),
+                    _kpi("users", "المستخدمون النشطون", "Utilisateurs", "Active Users", str(distinct_users), is_money=False),
+                ],
+                columns=[
+                    _col("time", "التوقيت", "Date/Heure", "Timestamp"),
+                    _col("user", "المستخدم", "Utilisateur", "User"),
+                    _col("action", "العملية", "Action", "Action"),
+                    _col("entity", "الكيان", "Entité", "Entity"),
+                ],
+                rows=[
+                    {
+                        "time": _fmt_dt(lg.created_at),
+                        "user": users.get(lg.user_id, "System") if lg.user_id else "System",
+                        "action": lg.action,
+                        "entity": lg.entity_type,
+                    }
+                    for lg in logs
+                ],
+            )
+    
+        if report_type == "branches":
+            fin = get_financial_summary(
+                date_from=date_from, date_to=date_to, branch_id=branch_id, ctx=ctx, db=db
+            )
+            return AnalyticsReportResponse(
+                report_type="branches",
+                title_ar="التقرير المالي الموحد حسب الفروع",
+                title_fr="Rapport financier consolidé par agence",
+                title_en="Consolidated Branch Performance Report",
+                date_from=df_str,
+                date_to=dt_str,
+                branch_id=branch_id,
+                kpis=[
+                    _kpi("branches", "عدد الفروع", "Agences", "Branches", str(len(fin.branch_breakdown)), is_money=False),
+                    _kpi("sales", "إجمالي المبيعات", "Total ventes", "Total Sales", str(fin.net_sales_revenue)),
+                    _kpi("profit", "صافي الربح الموحد", "Profit consolidé", "Consolidated Profit", str(fin.net_profit)),
+                ],
+                columns=[
+                    _col("code", "الرمز", "Code", "Code"),
+                    _col("branch", "الفرع", "Agence", "Branch"),
+                    _col("sales", "المبيعات", "Ventes", "Sales", align="end", is_money=True),
+                    _col("purchases", "المشتريات", "Achats", "Purchases", align="end", is_money=True),
+                    _col("expenses", "المصاريف", "Dépenses", "Expenses", align="end", is_money=True),
+                    _col("profit", "صافي الربح", "Profit net", "Net Profit", align="end", is_money=True),
+                ],
+                rows=[
+                    {
+                        "code": br.branch_code,
+                        "branch": br.branch_name_ar,
+                        "sales": str(br.sales_revenue),
+                        "purchases": str(br.purchases_total),
+                        "expenses": str(br.expenses_total),
+                        "profit": str(br.net_profit),
+                    }
+                    for br in fin.branch_breakdown
+                ],
+            )
+    
+        if report_type == "products":
+            sq = (
+                select(Sale)
+                .options(selectinload(Sale.items))
+                .where(
+                    Sale.organization_id == org_id,
+                    Sale.status.in_(("completed", "partially_paid", "credit")),
+                )
+            )
+            if ctx.allowed_branch_ids is not None:
+                sq = sq.where(Sale.branch_id.in_(ctx.allowed_branch_ids))
+            if branch_id:
+                sq = sq.where(Sale.branch_id == branch_id)
+            if dt_start:
+                sq = sq.where(Sale.sold_at >= dt_start)
+            if dt_end:
+                sq = sq.where(Sale.sold_at <= dt_end)
+            sales = list(db.scalars(sq).all())
+            items_map = {
+                i.id: i
+                for i in db.scalars(select(Item).where(Item.organization_id == org_id)).all()
+            }
+            agg: dict[str, list[Decimal]] = {}  # item_id -> [qty, revenue, cogs]
+            for s in sales:
+                for si in s.items:
+                    bkt = agg.setdefault(
+                        si.item_id, [Decimal("0"), Decimal("0.00"), Decimal("0.00")]
+                    )
+                    qty = Decimal(str(si.quantity))
+                    rev = _quant2(si.line_total)
+                    itm = items_map.get(si.item_id)
+                    ucost = (
+                        _quant2(si.cost_price)
+                        if Decimal(str(si.cost_price)) > 0
+                        else (_quant2(itm.purchase_price) if itm else Decimal("0.00"))
+                    )
+                    bkt[0] += qty
+                    bkt[1] = _quant2(bkt[1] + rev)
+                    bkt[2] = _quant2(bkt[2] + _quant2(qty * ucost))
+    
+            sorted_items = sorted(agg.items(), key=lambda x: x[1][1], reverse=True)
+            tot_rev = _quant2(sum((v[1] for _, v in sorted_items), Decimal("0.00")))
+            tot_margin = _quant2(sum((v[1] - v[2] for _, v in sorted_items), Decimal("0.00")))
+            return AnalyticsReportResponse(
+                report_type="products",
+                title_ar="تقرير أداء المنتجات والخدمات",
+                title_fr="Performance des produits & services",
+                title_en="Product & Service Performance Report",
+                date_from=df_str,
+                date_to=dt_str,
+                branch_id=branch_id,
+                kpis=[
+                    _kpi("skus", "الأصناف المباعة", "Articles vendus", "Items Sold", str(len(sorted_items)), is_money=False),
+                    _kpi("rev", "إيرادات الأصناف", "Chiffre d'affaires", "Item Revenue", str(tot_rev)),
+                    _kpi("margin", "هامش الربح الإجمالي", "Marge brute", "Gross Margin", str(tot_margin)),
+                ],
+                columns=[
+                    _col("sku", "SKU", "SKU", "SKU"),
+                    _col("name", "المنتج / الخدمة", "Article / Service", "Product / Service"),
+                    _col("qty", "الكمية المباعة", "Qté vendue", "Units Sold", align="end"),
+                    _col("revenue", "الإيرادات", "Revenu", "Revenue", align="end", is_money=True),
+                    _col("cogs", "التكلفة", "Coût", "Cost", align="end", is_money=True),
+                    _col("margin", "هامش الربح", "Marge", "Margin", align="end", is_money=True),
+                ],
+                rows=[
+                    {
+                        "sku": items_map[iid].sku if iid in items_map else "—",
+                        "name": items_map[iid].name_ar if iid in items_map else "Item",
+                        "qty": str(vals[0].normalize()),
+                        "revenue": str(vals[1]),
+                        "cogs": str(vals[2]),
+                        "margin": str(_quant2(vals[1] - vals[2])),
+                    }
+                    for iid, vals in sorted_items
+                ],
+            )
+    
+        # report_type == "activities"
+        acts = list(
+            db.scalars(
+                select(BusinessActivity)
+>               .where(BusinessActivity.organization_id == org_id)
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+                .order_by(BusinessActivity.code.asc())
+            ).all()
+        )
+E       AttributeError: type object 'BusinessActivity' has no attribute 'organization_id'
+
+app/api/v1/reports.py:682: AttributeError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/antigravity/smart-gestion/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase6_finance.py::test_customers_crud_credit_settlement_attachments_statement_and_exports
+FAILED tests/test_phase6_finance.py::test_all_12_analytics_reports_and_pdf_excel_exports
+2 failed, 22 passed, 1 warning in 45.17s

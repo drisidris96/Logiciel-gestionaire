@@ -1,0 +1,25 @@
+npm notice run smart-gestion-frontend@0.1.0 dev
+npm notice run vite --host 0.0.0.0 --port 5173
+
+  VITE v8.4.2  ready in 771 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://192.168.0.2:5173/  enp0s3
+  ➜  Network: http://172.18.0.1:5173/   br-f5cd002b38fe
+3:54:45 PM [vite] (client) hmr update /src/pages/ItemsPage.tsx, /src/index.css
+3:54:48 PM [vite] (client) hmr update /src/pages/ItemsPage.tsx, /src/index.css
+3:54:49 PM [vite] (client) hmr update /src/pages/BarcodesPage.tsx, /src/index.css
+3:55:17 PM [vite] (client) hmr update /src/pages/BarcodesPage.tsx, /src/index.css
+3:57:49 PM [vite] (client) hmr update /src/pages/ItemsPage.tsx, /src/index.css
+3:57:50 PM [vite] (client) hmr update /src/pages/ItemsPage.tsx, /src/index.css
+3:59:50 PM [vite] (client) hmr update /src/pages/ItemsPage.tsx, /src/index.css
+4:00:53 PM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+4:00:53 PM [vite] (client) hmr invalidate /src/i18n/index.tsx Could not Fast Refresh ("useI18n" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+4:00:53 PM [vite] (client) page reload src/i18n/index.tsx
+4:00:54 PM [vite] (client) hmr update /src/pages/ItemsPage.tsx, /src/index.css
+4:01:05 PM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+4:01:05 PM [vite] (client) hmr invalidate /src/i18n/index.tsx Could not Fast Refresh ("useI18n" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+4:01:05 PM [vite] (client) page reload src/i18n/index.tsx
+4:01:05 PM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+4:01:06 PM [vite] (client) hmr invalidate /src/i18n/index.tsx Could not Fast Refresh ("useI18n" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+4:01:06 PM [vite] (client) page reload src/i18n/index.tsx

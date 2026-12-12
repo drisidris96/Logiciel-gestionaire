@@ -1,0 +1,90 @@
+backend/app/api/v1:
+total 440
+drwxr-xr-x 3 antigravity antigravity  4096 Dec 10 07:55 .
+drwxr-xr-x 4 antigravity antigravity  4096 Dec  9 10:25 ..
+-rw-r--r-- 1 antigravity antigravity 41771 Dec 10 07:53 accounting.py
+-rw-r--r-- 1 antigravity antigravity  7653 Dec  9 11:30 auth.py
+-rw-r--r-- 1 antigravity antigravity 22997 Dec  9 15:31 barcodes.py
+-rw-r--r-- 1 antigravity antigravity 16331 Dec  9 16:13 cash_register.py
+-rw-r--r-- 1 antigravity antigravity 43392 Dec  9 15:29 catalog.py
+-rw-r--r-- 1 antigravity antigravity 30283 Dec 10 07:53 customers.py
+-rw-r--r-- 1 antigravity antigravity 16461 Dec  9 11:34 dashboard.py
+-rw-r--r-- 1 antigravity antigravity  1270 Dec  9 10:24 health.py
+-rw-r--r-- 1 antigravity antigravity 34547 Dec 10 06:28 inventory.py
+-rw-r--r-- 1 antigravity antigravity 16561 Dec  9 11:33 organizations.py
+-rw-r--r-- 1 antigravity antigravity 44960 Dec 10 05:47 pos.py
+-rw-r--r-- 1 antigravity antigravity 40572 Dec 10 06:30 purchases.py
+drwxr-xr-x 2 antigravity antigravity  4096 Dec 10 06:31 __pycache__
+-rw-r--r-- 1 antigravity antigravity 36633 Dec 10 07:55 reports.py
+-rw-r--r-- 1 antigravity antigravity  1078 Dec 10 07:55 router.py
+-rw-r--r-- 1 antigravity antigravity  5664 Dec  9 11:31 settings.py
+-rw-r--r-- 1 antigravity antigravity 22382 Dec 10 06:28 suppliers.py
+-rw-r--r-- 1 antigravity antigravity 21235 Dec  9 11:33 users.py
+
+backend/app/schemas:
+total 80
+drwxr-xr-x 3 antigravity antigravity  4096 Dec 10 07:49 .
+drwxr-xr-x 9 antigravity antigravity  4096 Dec  9 15:24 ..
+-rw-r--r-- 1 antigravity antigravity  1301 Dec  9 11:30 auth.py
+-rw-r--r-- 1 antigravity antigravity  9926 Dec  9 15:28 catalog.py
+-rw-r--r-- 1 antigravity antigravity  1991 Dec  9 10:23 dashboard.py
+-rw-r--r-- 1 antigravity antigravity 10241 Dec 10 07:49 finance.py
+-rw-r--r-- 1 antigravity antigravity   421 Dec  9 10:23 health.py
+-rw-r--r-- 1 antigravity antigravity  2941 Dec  9 11:31 organizations.py
+-rw-r--r-- 1 antigravity antigravity  7065 Dec  9 16:12 pos.py
+drwxr-xr-x 2 antigravity antigravity  4096 Dec 10 07:50 __pycache__
+-rw-r--r-- 1 antigravity antigravity  1648 Dec  9 10:23 settings.py
+-rw-r--r-- 1 antigravity antigravity 11512 Dec 10 06:25 supply_chain.py
+-rw-r--r-- 1 antigravity antigravity  3360 Dec  9 11:31 users.py
+
+backend/app/services:
+total 104
+drwxr-xr-x 3 antigravity antigravity  4096 Dec 10 07:50 .
+drwxr-xr-x 9 antigravity antigravity  4096 Dec  9 15:24 ..
+-rw-r--r-- 1 antigravity antigravity 19465 Dec  9 15:26 barcode_engine.py
+-rw-r--r-- 1 antigravity antigravity 22071 Dec 10 07:50 finance_exports.py
+-rw-r--r-- 1 antigravity antigravity    49 Dec  9 15:24 __init__.py
+-rw-r--r-- 1 antigravity antigravity 16490 Dec  9 16:12 invoice_pdf.py
+drwxr-xr-x 2 antigravity antigravity  4096 Dec 10 07:50 __pycache__
+-rw-r--r-- 1 antigravity antigravity 20764 Dec 10 06:25 supply_chain_pdf.py
+
+frontend/src/lib:
+total 80
+drwxr-xr-x 2 antigravity antigravity  4096 Dec 10 06:34 .
+drwxr-xr-x 9 antigravity antigravity  4096 Dec  9 10:31 ..
+-rw-r--r-- 1 antigravity antigravity 19304 Dec  9 18:21 api.ts
+-rw-r--r-- 1 antigravity antigravity 10884 Dec  9 15:34 barcode.ts
+-rw-r--r-- 1 antigravity antigravity  2117 Dec  9 10:31 format.ts
+-rw-r--r-- 1 antigravity antigravity  2119 Dec  9 18:22 offlineDb.ts
+-rw-r--r-- 1 antigravity antigravity  6268 Dec  9 18:22 posApi.ts
+-rw-r--r-- 1 antigravity antigravity  1894 Dec  9 18:22 pos.ts
+-rw-r--r-- 1 antigravity antigravity 11669 Dec 10 06:32 supplyChainApi.ts
+-rw-r--r-- 1 antigravity antigravity  1413 Dec 10 06:34 supplyChainMath.ts
+-rw-r--r-- 1 antigravity antigravity  2089 Dec  9 15:45 useBarcodeScanner.ts
+
+frontend/src/pages:
+total 432
+drwxr-xr-x 2 antigravity antigravity  4096 Dec 10 06:36 .
+drwxr-xr-x 9 antigravity antigravity  4096 Dec  9 10:31 ..
+-rw-r--r-- 1 antigravity antigravity 52305 Dec  9 15:55 BarcodesPage.tsx
+-rw-r--r-- 1 antigravity antigravity  9899 Dec 10 05:45 CashRegisterPage.tsx
+-rw-r--r-- 1 antigravity antigravity 29558 Dec  9 10:38 DashboardPage.tsx
+-rw-r--r-- 1 antigravity antigravity 36303 Dec 10 06:36 InventoryPage.tsx
+-rw-r--r-- 1 antigravity antigravity 95932 Dec  9 16:00 ItemsPage.tsx
+-rw-r--r-- 1 antigravity antigravity  9536 Dec  9 10:29 LoginPage.tsx
+-rw-r--r-- 1 antigravity antigravity  6630 Dec  9 10:31 ModulePreviewPage.tsx
+-rw-r--r-- 1 antigravity antigravity 32641 Dec  9 11:39 OrganizationsBranchesPage.tsx
+-rw-r--r-- 1 antigravity antigravity 22666 Dec 10 05:44 PosPage.tsx
+-rw-r--r-- 1 antigravity antigravity 28574 Dec 10 06:45 PurchasesPage.tsx
+-rw-r--r-- 1 antigravity antigravity 17177 Dec  9 10:31 SettingsPage.tsx
+-rw-r--r-- 1 antigravity antigravity 24280 Dec 10 06:34 SuppliersPage.tsx
+-rw-r--r-- 1 antigravity antigravity 47423 Dec  9 11:39 UsersAndRolesPage.tsx
+
+frontend/src/types:
+total 32
+drwxr-xr-x 2 antigravity antigravity  4096 Dec 10 06:31 .
+drwxr-xr-x 9 antigravity antigravity  4096 Dec  9 10:31 ..
+-rw-r--r-- 1 antigravity antigravity 10023 Dec  9 15:33 index.ts
+-rw-r--r-- 1 antigravity antigravity  3765 Dec  9 18:21 pos.ts
+-rw-r--r-- 1 antigravity antigravity  5602 Dec 10 06:31 supplyChain.ts
+IMPORT_OK 5

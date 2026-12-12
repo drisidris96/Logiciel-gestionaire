@@ -1,0 +1,53 @@
+npm notice run smart-gestion-frontend@0.1.0 dev
+npm notice run vite --host 0.0.0.0 --port 5173
+
+  VITE v8.4.2  ready in 502 ms
+
+  ➜  Local:   http://localhost:5173/
+  ➜  Network: http://192.168.0.2:5173/  enp0s3
+  ➜  Network: http://172.18.0.1:5173/   br-f5cd002b38fe
+10:32:46 AM [vite] (client) [optimizer] bundling dependencies...
+10:38:39 AM [vite] vite.config.ts changed, restarting server...
+10:38:39 AM [vite] server restarted.
+10:41:50 AM [vite] (client) hmr update /src/App.tsx, /src/pages/DashboardPage.tsx, /src/pages/LoginPage.tsx, /src/pages/SettingsPage.tsx, /src/index.css
+10:41:50 AM [vite] (client) hmr update /src/App.tsx, /src/pages/DashboardPage.tsx, /src/pages/LoginPage.tsx, /src/pages/SettingsPage.tsx, /src/index.css
+10:43:56 AM [vite] vite.config.ts changed, restarting server...
+10:43:56 AM [vite] server restarted.
+11:35:35 AM [vite] (client) hmr update /src/index.css
+11:35:36 AM [vite] (client) hmr update /src/App.tsx, /src/pages/DashboardPage.tsx, /src/pages/LoginPage.tsx, /src/pages/SettingsPage.tsx, /src/index.css
+11:36:51 AM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+11:36:51 AM [vite] (client) hmr invalidate /src/i18n/index.tsx Could not Fast Refresh ("useI18n" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+11:36:51 AM [vite] (client) page reload src/i18n/index.tsx
+11:37:17 AM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+11:37:17 AM [vite] (client) hmr invalidate /src/i18n/index.tsx Could not Fast Refresh ("useI18n" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+11:37:17 AM [vite] (client) page reload src/i18n/index.tsx
+11:37:18 AM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+11:37:18 AM [vite] (client) hmr invalidate /src/i18n/index.tsx Could not Fast Refresh ("useI18n" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+11:37:18 AM [vite] (client) page reload src/i18n/index.tsx
+11:40:31 AM [vite] (client) hmr update /src/components/Sidebar.tsx, /src/index.css
+11:40:44 AM [vite] (client) hmr update /src/components/Topbar.tsx, /src/index.css
+11:40:54 AM [vite] (client) hmr update /src/App.tsx, /src/index.css
+11:40:55 AM [vite] (client) hmr update /src/index.css
+11:45:42 AM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+11:45:42 AM [vite] (client) hmr invalidate /src/i18n/index.tsx Could not Fast Refresh ("useI18n" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+11:45:42 AM [vite] (client) page reload src/i18n/index.tsx
+11:45:43 AM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+11:45:43 AM [vite] (client) hmr invalidate /src/i18n/index.tsx Could not Fast Refresh ("useI18n" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+11:45:43 AM [vite] (client) page reload src/i18n/index.tsx
+11:45:44 AM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+11:45:44 AM [vite] (client) hmr invalidate /src/i18n/index.tsx Could not Fast Refresh ("useI18n" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+11:45:44 AM [vite] (client) page reload src/i18n/index.tsx
+11:45:45 AM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+11:45:45 AM [vite] (client) hmr invalidate /src/i18n/index.tsx Could not Fast Refresh ("useI18n" export is incompatible). Learn more at https://github.com/vitejs/vite-plugin-react/tree/main/packages/plugin-react#consistent-components-exports
+11:45:45 AM [vite] (client) page reload src/i18n/index.tsx
+3:33:38 PM [vite] (client) hmr update /src/index.css
+3:35:05 PM [vite] (client) hmr update /src/App.tsx, /src/pages/DashboardPage.tsx, /src/pages/LoginPage.tsx, /src/pages/SettingsPage.tsx, /src/pages/OrganizationsBranchesPage.tsx, /src/pages/UsersAndRolesPage.tsx, /src/index.css
+3:35:36 PM [vite] (client) hmr update /src/App.tsx, /src/pages/DashboardPage.tsx, /src/pages/LoginPage.tsx, /src/pages/SettingsPage.tsx, /src/pages/OrganizationsBranchesPage.tsx, /src/pages/UsersAndRolesPage.tsx, /src/index.css
+3:36:20 PM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+3:37:40 PM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+3:37:40 PM [vite] (client) hmr update /src/i18n/index.tsx, /src/index.css
+3:43:32 PM [vite] (client) hmr update /src/App.tsx, /src/index.css
+3:43:33 PM [vite] (client) hmr update /src/components/Sidebar.tsx, /src/index.css
+3:43:53 PM [vite] (client) hmr update /src/App.tsx, /src/index.css
+3:43:53 PM [vite] (client) hmr update /src/components/Sidebar.tsx, /src/index.css
+3:45:08 PM [vite] (client) hmr update /src/App.tsx, /src/pages/DashboardPage.tsx, /src/pages/LoginPage.tsx, /src/pages/SettingsPage.tsx, /src/pages/OrganizationsBranchesPage.tsx, /src/pages/UsersAndRolesPage.tsx, /src/index.css

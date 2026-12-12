@@ -1,0 +1,260 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Sidebar } from './components/Sidebar';
+import { Topbar } from './components/Topbar';
+import { useI18n, type Language } from './i18n';
+import {
+  fetchCurrentUser,
+  fetchOrganizationSettings,
+  getStoredToken,
+  setStoredToken,
+  updateLanguagePreferenceApi,
+} from './lib/api';
+import { AccountingPage } from './pages/AccountingPage';
+import { BarcodesPage } from './pages/BarcodesPage';
+import { CustomersPage } from './pages/CustomersPage';
+import { DashboardPage } from './pages/DashboardPage';
+import { ItemsPage } from './pages/ItemsPage';
+import { LoginPage } from './pages/LoginPage';
+import { ModulePreviewPage } from './pages/ModulePreviewPage';
+import { PosPage } from './pages/PosPage';
+import { CashRegisterPage } from './pages/CashRegisterPage';
+import { InventoryPage } from './pages/InventoryPage';
+import { OrganizationsBranchesPage } from './pages/OrganizationsBranchesPage';
+import { PurchasesPage } from './pages/PurchasesPage';
+import { ReportsPage } from './pages/ReportsPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { SuppliersPage } from './pages/SuppliersPage';
+import { UsersAndRolesPage } from './pages/UsersAndRolesPage';
+import type { NavKey, OrganizationSettings, UserProfile } from './types';
+
+const THEME_STORAGE_KEY = 'sg_theme';
+
+export const App: React.FC = () => {
+  const { setLanguage, t } = useI18n();
+
+  const [theme, setTheme] = useState<'light' | 'dark'>(() => {
+    try {
+      return window.localStorage.getItem(THEME_STORAGE_KEY) === 'dark' ? 'dark' : 'light';
+    } catch {
+      return 'light';
+    }
+  });
+
+  const [user, setUser] = useState<UserProfile | null>(null);
+  const [orgSettings, setOrgSettings] = useState<OrganizationSettings | null>(null);
+  const [bootstrapping, setBootstrapping] = useState<boolean>(true);
+  const [activeNav, setActiveNav] = useState<NavKey>('dashboard');
+  const [focusedBarcodeItemId, setFocusedBarcodeItemId] = useState<string | null>(null);
+  const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
+  const [isOfflineCached, setIsOfflineCached] = useState<boolean>(false);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch {
+      // Ignore storage errors
+    }
+  }, [theme]);
+
+  useEffect(() => {
+    document.title = `${t('app.name')} — ${t(`nav.${activeNav}`)}`;
+  }, [activeNav, t]);
+
+  useEffect(() => {
+    if (orgSettings?.brand_color) {
+      document.documentElement.style.setProperty('--sg-brand', orgSettings.brand_color);
+    }
+  }, [orgSettings?.brand_color]);
+
+  const loadAuthenticatedContext = useCallback(async () => {
+    try {
+      const { data: settingsData, fromCache } = await fetchOrganizationSettings();
+      setOrgSettings(settingsData);
+      setIsOfflineCached(fromCache);
+    } catch {
+      // Organization settings optional on initial fallback
+    }
+  }, []);
+
+  useEffect(() => {
+    const token = getStoredToken();
+    if (!token) {
+      setBootstrapping(false);
+      return;
+    }
+
+    fetchCurrentUser()
+      .then(async (profile) => {
+        setUser(profile);
+        setLanguage(profile.preferred_language);
+        await loadAuthenticatedContext();
+      })
+      .catch(() => {
+        setStoredToken(null);
+        setUser(null);
+      })
+      .finally(() => {
+        setBootstrapping(false);
+      });
+  }, [loadAuthenticatedContext, setLanguage]);
+
+  const handleToggleTheme = useCallback(() => {
+    setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
+  }, []);
+
+  const handleChangeLanguage = useCallback(
+    (lang: Language) => {
+      setLanguage(lang);
+      if (user) {
+        updateLanguagePreferenceApi(lang)
+          .then((updatedUser) => setUser(updatedUser))
+          .catch(() => {
+            // Keep local language active even if temporarily offline
+          });
+      }
+    },
+    [setLanguage, user]
+  );
+
+  const handleLoginSuccess = useCallback(
+    async (loggedInUser: UserProfile) => {
+      setUser(loggedInUser);
+      setLanguage(loggedInUser.preferred_language);
+      setActiveNav('dashboard');
+      await loadAuthenticatedContext();
+    },
+    [loadAuthenticatedContext, setLanguage]
+  );
+
+  const handleOrganizationSwitched = useCallback(
+    async (updatedUser: UserProfile) => {
+      setUser(updatedUser);
+      await loadAuthenticatedContext();
+    },
+    [loadAuthenticatedContext]
+  );
+
+  const handleLogout = useCallback(() => {
+    setStoredToken(null);
+    setUser(null);
+    setOrgSettings(null);
+    setActiveNav('dashboard');
+  }, []);
+
+  if (bootstrapping) {
+    return (
+      <div
+        className="min-h-screen flex items-center justify-center text-sm font-bold"
+        style={{ backgroundColor: 'var(--sg-bg)', color: 'var(--sg-text-secondary)' }}
+      >
+        {t('app.name')}...
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <LoginPage
+        theme={theme}
+        onToggleTheme={handleToggleTheme}
+        onLoginSuccess={handleLoginSuccess}
+      />
+    );
+  }
+
+  return (
+    <div className="min-h-screen flex" style={{ backgroundColor: 'var(--sg-bg)' }}>
+      <Sidebar
+        user={user}
+        activeNav={activeNav}
+        onSelectNav={setActiveNav}
+        orgSettings={orgSettings}
+        mobileOpen={mobileMenuOpen}
+        onCloseMobile={() => setMobileMenuOpen(false)}
+      />
+
+      <div className="flex-1 flex flex-col min-w-0">
+        <Topbar
+          user={user}
+          orgSettings={orgSettings}
+          isOfflineCached={isOfflineCached}
+          theme={theme}
+          onToggleTheme={handleToggleTheme}
+          onChangeLanguage={handleChangeLanguage}
+          onLogout={handleLogout}
+          onOpenMobileMenu={() => setMobileMenuOpen(true)}
+          onNavigateOrganizations={() => setActiveNav('organizations')}
+        />
+
+        <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
+          {activeNav === 'dashboard' ? (
+            <DashboardPage
+              key={user.active_organization_id}
+              orgSettings={orgSettings}
+              onCacheStatusChange={setIsOfflineCached}
+            />
+          ) : activeNav === 'items' ? (
+            <ItemsPage
+              key={user.active_organization_id}
+              user={user}
+              orgSettings={orgSettings}
+              onOpenBarcodesForItem={(itemId) => {
+                setFocusedBarcodeItemId(itemId);
+                setActiveNav('barcodes');
+              }}
+            />
+          ) : activeNav === 'barcodes' ? (
+            <BarcodesPage
+              key={user.active_organization_id}
+              user={user}
+              orgSettings={orgSettings}
+              focusedItemId={focusedBarcodeItemId}
+            />
+          ) : activeNav === 'users' ? (
+            <UsersAndRolesPage
+              key={user.active_organization_id}
+              user={user}
+              orgSettings={orgSettings}
+            />
+          ) : activeNav === 'organizations' ? (
+            <OrganizationsBranchesPage
+              user={user}
+              onOrganizationSwitched={handleOrganizationSwitched}
+            />
+          ) : activeNav === 'settings' ? (
+            <SettingsPage
+              key={user.active_organization_id}
+              user={user}
+              orgSettings={orgSettings}
+              onSettingsUpdated={setOrgSettings}
+            />
+          ) : activeNav === 'pos' ? (
+            <PosPage user={user} orgSettings={orgSettings} onNavigate={setActiveNav} />
+          ) : activeNav === 'cash_register' ? (
+            <CashRegisterPage user={user} orgSettings={orgSettings} />
+          ) : activeNav === 'inventory' ? (
+            <InventoryPage key={user.active_organization_id} user={user} orgSettings={orgSettings} />
+          ) : activeNav === 'purchases' ? (
+            <PurchasesPage key={user.active_organization_id} user={user} orgSettings={orgSettings} />
+          ) : activeNav === 'suppliers' ? (
+            <SuppliersPage key={user.active_organization_id} user={user} orgSettings={orgSettings} />
+          ) : activeNav === 'customers' ? (
+            <CustomersPage key={user.active_organization_id} user={user} orgSettings={orgSettings} />
+          ) : activeNav === 'accounting' ? (
+            <AccountingPage key={user.active_organization_id} user={user} orgSettings={orgSettings} />
+          ) : activeNav === 'reports' ? (
+            <ReportsPage key={user.active_organization_id} user={user} orgSettings={orgSettings} />
+          ) : (
+            <ModulePreviewPage
+              moduleKey={activeNav}
+              onBackToDashboard={() => setActiveNav('dashboard')}
+            />
+          )}
+        </main>
+      </div>
+    </div>
+  );
+};
+
+export default App;

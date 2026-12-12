@@ -1,0 +1,1 @@
+{"ok":true,"action":"script","intent":"Navigate explicitly to http://localhost:5173 and inspect login page and network requests.","value":{"hasLogin":true,"hasOrgPill":false,"reqs":[]},"saved_to":"/home/antigravity/.gemini/jetski/brain/0baf0808c1520e1b156a508d594fb9b9/browser_sandbox/outputs/step_20.json","has_screenshot":true,"has_hud":true}

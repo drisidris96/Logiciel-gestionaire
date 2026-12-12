@@ -1,0 +1,17 @@
+
+[notice] A new release of pip is available: 25.0.1 -> 26.3
+[notice] To update, run: /home/antigravity/smart-gestion/backend/.venv/bin/python3 -m pip install --upgrade pip
+
+added 46 packages, and audited 53 packages in 22s
+
+11 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities
+
+added 67 packages, and audited 120 packages in 10s
+
+24 packages are looking for funding
+  run `npm fund` for details
+
+found 0 vulnerabilities

@@ -1,0 +1,392 @@
+F.F.                                                                     [100%]
+=================================== FAILURES ===================================
+___________ test_phase7_travel_agency_and_custom_document_templates ____________
+
+client = <starlette.testclient.TestClient object at 0x7ff1c1b5be00>
+
+    def test_phase7_travel_agency_and_custom_document_templates(client: TestClient) -> None:
+        admin = _auth(client, "admin", "SmartGestion@2026")
+        cashier = _auth(client, "cashier", "Cashier@2026")
+    
+        # Cashier lacks travel.manage and settings.manage
+        assert client.get("/api/v1/travel/files", headers=cashier).status_code == 403
+        assert client.get("/api/v1/document-templates", headers=cashier).status_code == 403
+    
+        # Optional module gate: travel_agency starts disabled by default -> 403 until enabled
+        assert client.get("/api/v1/travel/files", headers=admin).status_code == 403
+        org_cfg = client.get("/api/v1/settings/organization", headers=admin).json()
+        for m in org_cfg["modules"]:
+            if m["module_key"] == "travel_agency":
+                m["is_enabled"] = True
+        en_res = client.post("/api/v1/settings/organization", headers=admin, json=org_cfg)
+        assert en_res.status_code == 200, en_res.text
+    
+        branches = client.get("/api/v1/branches", headers=admin).json()
+        customers = client.get("/api/v1/customers", headers=admin).json()["customers"]
+        br_id = branches[0]["id"]
+        cust_id = customers[0]["id"]
+    
+        # Create Umrah package travel file with passport & initial deposit
+        create_res = client.post(
+            "/api/v1/travel/files",
+            headers=admin,
+            json={
+                "branch_id": br_id,
+                "customer_id": cust_id,
+                "package_type": "umrah",
+                "destination": "مكة المكرمة والمدينة المنورة",
+                "passport_number": "DZ198765432",
+                "visa_status": "submitted",
+                "departure_date": "2026-12-20",
+                "return_date": "2027-01-03",
+                "ticket_price": "185000.00",
+                "service_charge": "25000.00",
+                "initial_payment": "100000.00",
+                "payment_method": "ccp",
+                "reservation_status": "confirmed",
+                "restricted_notes": "غرفة قريبة من الحرم - تذكرة ذهاب وإياب",
+            },
+        )
+        assert create_res.status_code == 201, create_res.text
+        tf = create_res.json()
+        assert tf["file_number"].startswith("TRV-")
+        assert Decimal(tf["total_amount"]) == Decimal("210000.00")
+        assert Decimal(tf["paid_amount"]) == Decimal("100000.00")
+        assert Decimal(tf["due_amount"]) == Decimal("110000.00")
+    
+        # Default listing masks passport number unless reveal_sensitive=true
+        masked_list = client.get("/api/v1/travel/files", headers=admin).json()
+        masked_row = next(f for f in masked_list["files"] if f["id"] == tf["id"])
+        assert masked_row["passport_masked"] is True
+        assert "*" in (masked_row["passport_number"] or "")
+        assert masked_row["restricted_notes"] is None
+    
+        revealed_list = client.get(
+            "/api/v1/travel/files?reveal_sensitive=true", headers=admin
+        ).json()
+        revealed_row = next(f for f in revealed_list["files"] if f["id"] == tf["id"])
+        assert revealed_row["passport_number"] == "DZ198765432"
+        assert revealed_row["restricted_notes"] is not None
+    
+        # Update visa status to approved & record remaining installment
+        upd_res = client.post(
+            f"/api/v1/travel/files/{tf['id']}/update",
+            headers=admin,
+            json={
+                "package_type": "umrah",
+                "destination": "مكة المكرمة والمدينة المنورة",
+                "passport_number": "DZ198765432",
+                "visa_status": "approved",
+                "departure_date": "2026-12-20",
+                "return_date": "2027-01-03",
+                "ticket_price": "185000.00",
+                "service_charge": "25000.00",
+                "reservation_status": "ticketed",
+                "restricted_notes": "تم إصدار التأشيرة والتذكرة",
+            },
+        )
+        assert upd_res.status_code == 200 and upd_res.json()["visa_status"] == "approved"
+    
+        pay_res = client.post(
+            f"/api/v1/travel/files/{tf['id']}/payments",
+            headers=admin,
+            json={
+                "amount": "110000.00",
+                "payment_method": "bank_transfer",
+                "reference_note": "تسديد الرصيد النهائي للعمرة",
+            },
+        )
+        assert pay_res.status_code == 200, pay_res.text
+        assert Decimal(pay_res.json()["due_amount"]) == Decimal("0.00")
+    
+        # Customize document templates & export Travel Voucher PDF in ar/fr/en
+        tpl_get = client.get("/api/v1/document-templates", headers=admin)
+        assert tpl_get.status_code == 200
+        tpls = tpl_get.json()["templates"]
+        assert len(tpls) == 5
+        for t in tpls:
+            if t["template_key"] == "travel_voucher":
+                t["accent_color"] = "#0369a1"
+                t["footer_en"] = "Custom Agency Footer QA 2026"
+        tpl_upd = client.post(
+            "/api/v1/document-templates", headers=admin, json={"templates": tpls}
+        )
+        assert tpl_upd.status_code == 200
+    
+        for lang in ("ar", "fr", "en"):
+>           pdf = client.get(
+                f"/api/v1/travel/files/{tf['id']}/pdf?language={lang}", headers=admin
+            )
+
+tests/test_phase7_to_10_complete.py:130: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+.venv/lib/python3.12/site-packages/httpx/_client.py:1053: in get
+    return self.request(
+.venv/lib/python3.12/site-packages/starlette/testclient.py:518: in request
+    return super().request(
+.venv/lib/python3.12/site-packages/httpx/_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_client.py:928: in send
+    raise exc
+.venv/lib/python3.12/site-packages/httpx/_client.py:922: in send
+    response.read()
+.venv/lib/python3.12/site-packages/httpx/_models.py:881: in read
+    self._content = b"".join(self.iter_bytes())
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_models.py:897: in iter_bytes
+    for raw_bytes in self.iter_raw():
+                     ^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_models.py:951: in iter_raw
+    for raw_stream_bytes in self.stream:
+                            ^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/httpx/_client.py:153: in __iter__
+    for chunk in self._stream:
+                 ^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:384: in iter_body
+    exit_stack.close()
+/opt/pyenv/versions/3.12.16/lib/python3.12/contextlib.py:618: in close
+    self.__exit__(None, None, None)
+/opt/pyenv/versions/3.12.16/lib/python3.12/contextlib.py:610: in __exit__
+    raise exc_details[1]
+/opt/pyenv/versions/3.12.16/lib/python3.12/contextlib.py:595: in __exit__
+    if cb(*exc_details):
+       ^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:399: in close_app
+    raise exception
+.venv/lib/python3.12/site-packages/anyio/from_thread.py:272: in _call_func
+    retval = await retval_or_awaitable
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/starlette/testclient.py:366: in run_app
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/applications.py:1221: in __call__
+    await super().__call__(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/applications.py:96: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:186: in __call__
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/middleware/errors.py:164: in __call__
+    await self.app(scope, receive, _send)
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_asgi.py:164: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/_body_limit.py:80: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/cors.py:91: in __call__
+    await self.simple_response(scope, receive, send, request_headers=headers)
+.venv/lib/python3.12/site-packages/starlette/middleware/cors.py:149: in simple_response
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/middleware/exceptions.py:63: in __call__
+    await wrap_app_handling_exceptions(self.app, conn)(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+.venv/lib/python3.12/site-packages/fastapi/middleware/asyncexitstack.py:18: in __call__
+    await self.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/routing.py:683: in __call__
+    await self.middleware_stack(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:2965: in app
+    await route.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1936: in _handle_selected
+    await route.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1922: in handle
+    await self.original_router.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:3051: in handle
+    await included_router._handle_selected(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1951: in _handle_selected
+    await original_route.handle(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:1379: in handle
+    await effective_context.app(scope, receive, send)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:179: in app
+    await wrap_app_handling_exceptions(app, request)(scope, receive, send)
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:53: in wrapped_app
+    raise exc
+.venv/lib/python3.12/site-packages/starlette/_exception_handler.py:42: in wrapped_app
+    await app(scope, receive, sender)
+.venv/lib/python3.12/site-packages/fastapi/routing.py:165: in app
+    response = await f(request)
+               ^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/fastapi/routing.py:769: in app
+    raw_response = await run_endpoint_function(
+.venv/lib/python3.12/site-packages/fastapi/routing.py:390: in run_endpoint_function
+    return await run_in_threadpool(
+.venv/lib/python3.12/site-packages/starlette/concurrency.py:34: in run_in_threadpool
+    return await anyio.to_thread.run_sync(func)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/anyio/to_thread.py:65: in run_sync
+    return await get_async_backend().run_sync_in_worker_thread(
+.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:2779: in run_sync_in_worker_thread
+    return await future
+           ^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/anyio/_backends/_asyncio.py:1124: in run
+    result = context.run(func, *args)
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+.venv/lib/python3.12/site-packages/fastapi/telemetry/_api.py:251: in _run_sync_endpoint
+    return function(**arguments)
+           ^^^^^^^^^^^^^^^^^^^^^
+app/api/v1/travel.py:582: in export_travel_file_pdf
+    pdf_bytes = render_travel_voucher_pdf(
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    def render_travel_voucher_pdf(
+        *,
+        org_name: str,
+        org_tax_id: str | None,
+        travel_file: TravelFileResponse,
+        template: DocumentTemplateConfig | None = None,
+        language: str = "ar",
+    ) -> bytes:
+        """Render an offline A4 Travel Dossier / Umrah-Hajj Voucher PDF in ar (RTL), fr, or en."""
+        font_reg, font_bold = _ensure_unicode_fonts()
+        buf = io.BytesIO()
+        c = canvas.Canvas(buf, pagesize=A4)
+        w, h = A4
+        is_rtl = language == "ar"
+        lbl = LABELS.get(language, LABELS["ar"])
+    
+        accent_hex = (template.accent_color if template else "#0f766e") or "#0f766e"
+        try:
+            accent = colors.HexColor(accent_hex)
+        except Exception:
+            accent = colors.HexColor("#0f766e")
+    
+        title_text = lbl["default_title"]
+        footer_text = ""
+        if template:
+            title_text = (
+                template.header_ar
+                if language == "ar"
+                else template.header_fr
+                if language == "fr"
+                else template.header_en
+            ) or title_text
+            footer_text = (
+                template.footer_ar
+                if language == "ar"
+                else template.footer_fr
+                if language == "fr"
+                else template.footer_en
+            ) or ""
+    
+        # Header banner
+        c.setFillColor(accent)
+        c.rect(0, h - 34 * mm, w, 34 * mm, stroke=0, fill=1)
+        c.setFillColor(colors.white)
+        c.setFont(font_bold, 15)
+        if is_rtl:
+>           c.drawRightString(w - 16 * mm, h - 14 * mm, _shape_pdf_text(org_name, language))
+                                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           TypeError: _shape_pdf_text() takes 1 positional argument but 2 were given
+
+app/services/travel_pdf.py:133: TypeError
+_______ test_phase9_security_tenant_isolation_rbac_and_offline_chaos_qa ________
+
+client = <starlette.testclient.TestClient object at 0x7ff1bbca47a0>
+
+    def test_phase9_security_tenant_isolation_rbac_and_offline_chaos_qa(
+        client: TestClient,
+    ) -> None:
+        admin = _auth(client, "admin", "SmartGestion@2026")
+        cashier = _auth(client, "cashier", "Cashier@2026")
+    
+        # 1. RBAC privilege escalation matrix for cashier
+        restricted_endpoints = [
+            "/api/v1/users",
+            "/api/v1/travel/files",
+            "/api/v1/document-templates",
+            "/api/v1/backups",
+            "/api/v1/sync/operations",
+            "/api/v1/accounting/summary",
+            "/api/v1/reports/analytics?report_type=profit",
+        ]
+        for ep in restricted_endpoints:
+            assert client.get(ep, headers=cashier).status_code == 403, f"RBAC bypass on {ep}"
+    
+        # 2. Offline disconnect/reconnect duplicate POS sale chaos replay (3x same key -> 1 stock deduction)
+        regs = client.get("/api/v1/cash-registers", headers=admin).json()
+        reg = regs[0]
+        boot = client.get(
+            f"/api/v1/pos/bootstrap?branch_id={reg['branch_id']}", headers=admin
+        ).json()
+        items = client.get("/api/v1/items", headers=admin).json()["items"]
+        phys = next(i for i in items if i["track_inventory"] and Decimal(str(i["stock_on_hand"])) >= 3)
+        stock_before = Decimal(str(phys["stock_on_hand"]))
+    
+        sale_key = f"chaos-pos-{uuid.uuid4().hex[:10]}"
+        unit_price = Decimal(str(phys["selling_price"]))
+        tax_rate = Decimal(str(phys["tax_rate"]))
+        gross = (unit_price * (Decimal("1") + tax_rate / Decimal("100"))).quantize(Decimal("0.01"))
+        sale_payload = {
+            "branch_id": reg["branch_id"],
+            "warehouse_id": boot["warehouses"][0]["id"],
+            "items": [{"item_id": phys["id"], "quantity": "1", "discount_amount": "0.00"}],
+            "order_discount_amount": "0.00",
+            "payments": [{"payment_method": "cash", "amount": str(gross)}],
+            "allow_credit": False,
+        }
+    
+        for i in range(3):
+            res = client.post(
+                "/api/v1/sync/batch",
+                headers=admin,
+                json={
+                    "device_id": "pos-offline-lane-1",
+                    "operations": [
+                        {
+                            "idempotency_key": sale_key,
+                            "operation_type": "pos_sale",
+                            "payload": sale_payload,
+                        }
+                    ],
+                },
+            )
+            assert res.status_code == 200, res.text
+            expected_status = "applied" if i == 0 else "duplicate"
+            assert res.json()["results"][0]["status"] == expected_status
+    
+        items_after = client.get("/api/v1/items", headers=admin).json()["items"]
+        phys_after = next(i for i in items_after if i["id"] == phys["id"])
+        assert Decimal(str(phys_after["stock_on_hand"])) == stock_before - Decimal("1")
+    
+        # 3. Multi-tenant organization isolation check
+        org2_res = client.post(
+            "/api/v1/organizations",
+            headers=admin,
+            json={
+                "code": f"ISO-{uuid.uuid4().hex[:6].upper()}",
+                "name_ar": "مؤسسة معزولة للاختبار",
+                "name_fr": "Entreprise Isolée QA",
+                "name_en": "Isolated Tenant QA",
+                "default_currency_code": "DZD",
+                "default_language": "ar",
+            },
+        )
+        assert org2_res.status_code == 201, org2_res.text
+        org2_id = org2_res.json()["id"]
+    
+        # Switch admin to Org 2 and confirm Org 1's customers & travel files are completely invisible
+        sw_res = client.post(
+            "/api/v1/organizations/switch",
+            headers=admin,
+            json={"organization_id": org2_id},
+        )
+>       assert sw_res.status_code == 200, sw_res.text
+E       AssertionError: {"detail":"Not Found"}
+E       assert 404 == 200
+E        +  where 404 = <Response [404 Not Found]>.status_code
+
+tests/test_phase7_to_10_complete.py:312: AssertionError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/antigravity/smart-gestion/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase7_to_10_complete.py::test_phase7_travel_agency_and_custom_document_templates
+FAILED tests/test_phase7_to_10_complete.py::test_phase9_security_tenant_isolation_rbac_and_offline_chaos_qa
+2 failed, 2 passed, 1 warning in 10.80s

@@ -1,0 +1,27 @@
+npm notice run smart-gestion-frontend@0.1.0 test
+npm notice run vitest run --run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/antigravity/smart-gestion/frontend[39m
+
+ [32m✓[39m src/__tests__/app.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 280[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase4_pos.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 173[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase6_finance.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase3_barcode.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase5_supply_chain.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m   Start at [22m 11:00:13
+[2m   Duration [22m 12.46s[2m (environment 65%, import 16%, transform 14%, tests 5%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 5 times[39m[2m · 7.06s total, 65% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+npm notice run smart-gestion-frontend@0.1.0 build
+npm notice run tsc -b && vite build
+src/__tests__/phase6_finance.test.ts(54,25): error TS2352: Conversion of type '{ app: { name: string; subtitle: string; lanConnected: string; offlineCached: string; dbConnected: string; dbDegraded: string; currencyCode: string; currencySymbol: string; timezoneLabel: string; }; ... 20 more ...; reportsPage: { title: string; subtitle: string; selectReport: string; dateFrom: string; dateTo: strin...' to type 'Record<string, Record<string, Record<string, string>>>' may be a mistake because neither type sufficiently overlaps with the other. If this was intentional, convert the expression to 'unknown' first.
+  Property '"app"' is incompatible with index signature.
+    Type '{ name: string; subtitle: string; lanConnected: string; offlineCached: string; dbConnected: string; dbDegraded: string; currencyCode: string; currencySymbol: string; timezoneLabel: string; }' is not comparable to type 'Record<string, Record<string, string>>'.
+      Property '"name"' is incompatible with index signature.
+        Type 'string' is not comparable to type 'Record<string, string>'.

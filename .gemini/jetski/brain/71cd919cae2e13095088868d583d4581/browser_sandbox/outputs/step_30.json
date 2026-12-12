@@ -1,0 +1,1 @@
+{"ok":false,"action":"script","intent":"Reload page to check if session persists and check dashboard network status","saved_to":"/home/antigravity/.gemini/jetski/brain/71cd919cae2e13095088868d583d4581/browser_sandbox/outputs/step_30.json","error":{"code":"ACTION_FAILED","message":"innerText(locator(\"main\")): locator matched no elements"},"has_screenshot":true,"has_hud":true}

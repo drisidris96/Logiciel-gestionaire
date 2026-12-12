@@ -1,0 +1,21 @@
+0 verbose cli /opt/nvm/versions/node/v22.23.5/bin/node /opt/nvm/current/bin/npm
+1 info using npm@12.2.2
+2 info using node@v22.23.5
+3 silly config load:file:/opt/nvm/versions/node/v22.23.5/lib/node_modules/npm/npmrc
+4 silly config load:file:/home/antigravity/smart-gestion/frontend/.npmrc
+5 silly config load:file:/home/antigravity/.npmrc
+6 silly config load:file:/home/antigravity/smart-gestion/frontend/etc/npmrc
+7 verbose title npm test --run
+8 verbose argv "--prefix" "/home/antigravity/smart-gestion/frontend" "test" "--" "--run"
+9 verbose logfile logs-max:10 dir:/home/antigravity/.npm/_logs/2026-12-10T11_06_41_210Z-
+10 verbose logfile /home/antigravity/.npm/_logs/2026-12-10T11_06_41_210Z-debug-0.log
+11 silly logfile start cleaning logs, removing 1 files
+12 silly logfile done cleaning log files
+13 notice run smart-gestion-frontend@0.1.0 test
+14 notice run vitest run --run
+15 verbose cwd /home/antigravity/smart-gestion
+16 verbose os Linux 6.18.65
+17 verbose node v22.23.5
+18 verbose npm  v12.2.2
+19 verbose exit 0
+20 info ok

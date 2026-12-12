@@ -1,0 +1,96 @@
+F..                                                                      [100%]
+=================================== FAILURES ===================================
+___ test_customers_crud_credit_settlement_attachments_statement_and_exports ____
+
+client = <starlette.testclient.TestClient object at 0x7f820caae150>
+
+    def test_customers_crud_credit_settlement_attachments_statement_and_exports(
+        client: TestClient,
+    ) -> None:
+        admin = _auth(client, "admin", "SmartGestion@2026")
+        cashier = _auth(client, "cashier", "Cashier@2026")
+    
+        # RBAC: Cashier lacks partners.manage
+        assert client.get("/api/v1/customers", headers=cashier).status_code == 403
+    
+        # Create customer with opening receivable debt and credit limit
+        c_res = client.post(
+            "/api/v1/customers",
+            headers=admin,
+            json={
+                "full_name": "مؤسسة الأفق للتوزيع التجاري",
+                "phone": "+213551223344",
+                "email": "contact@horizon-dz.local",
+                "address": "المنطقة الصناعية رويبة، الجزائر",
+                "national_id_number": "1988160123456",
+                "category": "wholesale",
+                "opening_balance": "20000.00",
+                "credit_limit": "80000.00",
+                "notes": "زبون جملة معتمد",
+            },
+        )
+        assert c_res.status_code == 201, c_res.text
+        cust = c_res.json()
+        assert cust["code"].startswith("CUS-")
+        assert Decimal(cust["opening_balance"]) == Decimal("20000.00")
+        assert Decimal(cust["current_balance"]) == Decimal("20000.00")
+        assert Decimal(cust["credit_limit"]) == Decimal("80000.00")
+    
+        # Update customer profile
+        u_res = client.post(
+            f"/api/v1/customers/{cust['id']}/update",
+            headers=admin,
+            json={
+                "full_name": "مؤسسة الأفق للتوزيع التجاري ش.ذ.م.م",
+                "phone": "+213551223344",
+                "email": "billing@horizon-dz.local",
+                "address": "المنطقة الصناعية رويبة، الجزائر",
+                "national_id_number": "1988160123456",
+                "category": "vip",
+                "credit_limit": "90000.00",
+                "notes": "تم رفع سقف الائتمان",
+                "is_archived": False,
+            },
+        )
+        assert u_res.status_code == 200, u_res.text
+        assert u_res.json()["category"] == "vip"
+        assert Decimal(u_res.json()["credit_limit"]) == Decimal("90000.00")
+    
+        # Reuse seeded open cash register session (or open one on an idle register)
+        regs = client.get("/api/v1/cash-registers", headers=admin).json()
+        reg = regs[0]
+        existing_sessions = client.get("/api/v1/cash-sessions", headers=admin).json()
+        open_sess = next((s for s in existing_sessions if s["status"] == "open"), None)
+        if open_sess:
+            sess = open_sess
+            reg = next((r for r in regs if r["id"] == sess["cash_register_id"]), reg)
+        else:
+            sess_res = client.post(
+                "/api/v1/cash-sessions/open",
+                headers=admin,
+                json={
+                    "cash_register_id": reg["id"],
+                    "opening_balance": "10000.00",
+                    "opening_notes": "Phase 6 test session",
+                },
+            )
+            assert sess_res.status_code == 201, sess_res.text
+            sess = sess_res.json()
+    
+        boot = client.get(
+            f"/api/v1/pos/bootstrap?branch_id={reg['branch_id']}", headers=admin
+        ).json()
+>       phys_item = next(i for i in boot["items"] if i["item_type"] == "physical_product")
+                                    ^^^^^^^^^^^^^
+E       KeyError: 'items'
+
+tests/test_phase6_finance.py:91: KeyError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/antigravity/smart-gestion/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase6_finance.py::test_customers_crud_credit_settlement_attachments_statement_and_exports
+1 failed, 2 passed, 1 warning in 7.69s

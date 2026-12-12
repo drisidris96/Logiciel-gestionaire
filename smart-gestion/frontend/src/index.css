@@ -1,0 +1,175 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Cairo", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+:root {
+  --sg-brand: #0f766e;
+  --sg-brand-hover: #115e59;
+  --sg-brand-soft: rgba(15, 118, 110, 0.12);
+  --sg-bg: #f4f6f8;
+  --sg-surface: #ffffff;
+  --sg-surface-muted: #f8fafc;
+  --sg-border: #e2e8f0;
+  --sg-border-strong: #cbd5e1;
+  --sg-text: #0f172a;
+  --sg-text-secondary: #475569;
+  --sg-text-muted: #64748b;
+  --sg-success: #15803d;
+  --sg-success-soft: rgba(21, 128, 61, 0.12);
+  --sg-warning: #b45309;
+  --sg-warning-soft: rgba(180, 83, 9, 0.14);
+  --sg-danger: #b91c1c;
+  --sg-danger-soft: rgba(185, 28, 28, 0.12);
+  --sg-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --sg-shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+}
+
+[data-theme="dark"] {
+  --sg-bg: #0b1120;
+  --sg-surface: #111827;
+  --sg-surface-muted: #172033;
+  --sg-border: #1e293b;
+  --sg-border-strong: #334155;
+  --sg-text: #f1f5f9;
+  --sg-text-secondary: #cbd5e1;
+  --sg-text-muted: #94a3b8;
+  --sg-brand-soft: rgba(20, 184, 166, 0.18);
+  --sg-success: #22c55e;
+  --sg-success-soft: rgba(34, 197, 94, 0.16);
+  --sg-warning: #f59e0b;
+  --sg-warning-soft: rgba(245, 158, 11, 0.18);
+  --sg-danger: #ef4444;
+  --sg-danger-soft: rgba(239, 68, 68, 0.18);
+  --sg-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
+  --sg-shadow-md: 0 12px 28px -8px rgba(0, 0, 0, 0.5);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  font-family: var(--font-sans);
+  background-color: var(--sg-bg);
+  color: var(--sg-text);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--sg-bg);
+  color: var(--sg-text);
+  line-height: 1.55;
+}
+
+/* Reusable semantic design system classes */
+.sg-card {
+  background-color: var(--sg-surface);
+  border: 1px solid var(--sg-border);
+  border-radius: 0.875rem;
+  box-shadow: var(--sg-shadow-sm);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sg-card-interactive:hover {
+  border-color: var(--sg-border-strong);
+  box-shadow: var(--sg-shadow-md);
+}
+
+.sg-surface-muted {
+  background-color: var(--sg-surface-muted);
+  border: 1px solid var(--sg-border);
+}
+
+.sg-input {
+  width: 100%;
+  min-height: 2.65rem;
+  padding: 0.5rem 0.85rem;
+  border-radius: 0.625rem;
+  background-color: var(--sg-surface);
+  border: 1px solid var(--sg-border-strong);
+  color: var(--sg-text);
+  font-size: 0.925rem;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.sg-input:focus {
+  outline: none;
+  border-color: var(--sg-brand);
+  box-shadow: 0 0 0 3px var(--sg-brand-soft);
+}
+
+.sg-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0.55rem 1.15rem;
+  border-radius: 0.625rem;
+  background-color: var(--sg-brand);
+  color: #ffffff;
+  font-weight: 600;
+  font-size: 0.925rem;
+  border: none;
+  cursor: pointer;
+  transition: filter 150ms ease, transform 100ms ease;
+}
+
+.sg-btn-primary:hover:not(:disabled) {
+  filter: brightness(0.93);
+}
+
+.sg-btn-primary:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.sg-btn-primary:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.sg-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  min-height: 2.6rem;
+  padding: 0.45rem 0.95rem;
+  border-radius: 0.625rem;
+  background-color: var(--sg-surface);
+  color: var(--sg-text);
+  border: 1px solid var(--sg-border-strong);
+  font-weight: 600;
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.sg-btn-secondary:hover {
+  background-color: var(--sg-surface-muted);
+}
+
+.sg-num {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.sg-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 9999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}

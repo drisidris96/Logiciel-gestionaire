@@ -1,0 +1,4 @@
+sed: can't read src/lib/api.ts: No such file or directory
+sed: can't read src/lib/api.ts: No such file or directory
+sed: can't read src/App.tsx: No such file or directory
+rg: src/types/index.ts: No such file or directory (os error 2)

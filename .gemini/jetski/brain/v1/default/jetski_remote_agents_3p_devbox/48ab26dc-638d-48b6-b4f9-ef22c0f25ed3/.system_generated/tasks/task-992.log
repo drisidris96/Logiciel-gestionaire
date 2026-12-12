@@ -1,0 +1,99 @@
+F.F.                                                                     [100%]
+=================================== FAILURES ===================================
+___________ test_phase7_travel_agency_and_custom_document_templates ____________
+
+client = <starlette.testclient.TestClient object at 0x7fa6073d7b60>
+
+    def test_phase7_travel_agency_and_custom_document_templates(client: TestClient) -> None:
+        admin = _auth(client, "admin", "SmartGestion@2026")
+        cashier = _auth(client, "cashier", "Cashier@2026")
+    
+        # Cashier lacks travel.manage and settings.manage
+        assert client.get("/api/v1/travel/files", headers=cashier).status_code == 403
+        assert client.get("/api/v1/document-templates", headers=cashier).status_code == 403
+    
+        branches = client.get("/api/v1/branches", headers=admin).json()
+        customers = client.get("/api/v1/customers", headers=admin).json()["customers"]
+        br_id = branches[0]["id"]
+        cust_id = customers[0]["id"]
+    
+        # Create Umrah package travel file with passport & initial deposit
+        create_res = client.post(
+            "/api/v1/travel/files",
+            headers=admin,
+            json={
+                "branch_id": br_id,
+                "customer_id": cust_id,
+                "package_type": "umrah",
+                "destination": "مكة المكرمة والمدينة المنورة",
+                "passport_number": "DZ198765432",
+                "visa_status": "submitted",
+                "departure_date": "2026-12-20",
+                "return_date": "2027-01-03",
+                "ticket_price": "185000.00",
+                "service_charge": "25000.00",
+                "initial_payment": "100000.00",
+                "payment_method": "ccp",
+                "reservation_status": "confirmed",
+                "restricted_notes": "غرفة قريبة من الحرم - تذكرة ذهاب وإياب",
+            },
+        )
+>       assert create_res.status_code == 201, create_res.text
+E       AssertionError: {"detail":"Travel Agency module is disabled for this organization"}
+E       assert 403 == 201
+E        +  where 403 = <Response [403 Forbidden]>.status_code
+
+tests/test_phase7_to_10_complete.py:54: AssertionError
+_______ test_phase9_security_tenant_isolation_rbac_and_offline_chaos_qa ________
+
+client = <starlette.testclient.TestClient object at 0x7fa605d711f0>
+
+    def test_phase9_security_tenant_isolation_rbac_and_offline_chaos_qa(
+        client: TestClient,
+    ) -> None:
+        admin = _auth(client, "admin", "SmartGestion@2026")
+        cashier = _auth(client, "cashier", "Cashier@2026")
+    
+        # 1. RBAC privilege escalation matrix for cashier
+        restricted_endpoints = [
+            "/api/v1/users",
+            "/api/v1/travel/files",
+            "/api/v1/document-templates",
+            "/api/v1/backups",
+            "/api/v1/sync/operations",
+            "/api/v1/accounting/summary",
+            "/api/v1/reports/analytics?report_type=profit",
+        ]
+        for ep in restricted_endpoints:
+            assert client.get(ep, headers=cashier).status_code == 403, f"RBAC bypass on {ep}"
+    
+        # 2. Offline disconnect/reconnect duplicate POS sale chaos replay (3x same key -> 1 stock deduction)
+        regs = client.get("/api/v1/cash-registers", headers=admin).json()
+        reg = regs[0]
+        boot = client.get(
+            f"/api/v1/pos/bootstrap?branch_id={reg['branch_id']}", headers=admin
+        ).json()
+        items = client.get("/api/v1/items", headers=admin).json()["items"]
+>       phys = next(i for i in items if i["track_inventory"] and Decimal(str(i["total_stock"])) >= 3)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests/test_phase7_to_10_complete.py:242: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+.0 = <list_iterator object at 0x7fa605968070>
+
+>   phys = next(i for i in items if i["track_inventory"] and Decimal(str(i["total_stock"])) >= 3)
+                                                                         ^^^^^^^^^^^^^^^^
+E   KeyError: 'total_stock'
+
+tests/test_phase7_to_10_complete.py:242: KeyError
+=============================== warnings summary ===============================
+.venv/lib/python3.12/site-packages/fastapi/testclient.py:1
+  /home/antigravity/smart-gestion/backend/.venv/lib/python3.12/site-packages/fastapi/testclient.py:1: StarletteDeprecationWarning: Using `httpx` with `starlette.testclient` is deprecated; install `httpx2` instead.
+    from starlette.testclient import TestClient as TestClient  # noqa
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED tests/test_phase7_to_10_complete.py::test_phase7_travel_agency_and_custom_document_templates
+FAILED tests/test_phase7_to_10_complete.py::test_phase9_security_tenant_isolation_rbac_and_offline_chaos_qa
+2 failed, 2 passed, 1 warning in 8.57s

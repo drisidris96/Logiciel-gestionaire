@@ -1,0 +1,20 @@
+{
+  "name": "SMART GESTION — نظام التسيير الذكي",
+  "short_name": "SMART GESTION",
+  "description": "Multi-Activity Offline-First ERP, POS, Inventory & Financial Management System (DZD)",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#0f766e",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

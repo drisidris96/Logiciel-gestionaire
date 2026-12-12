@@ -1,0 +1,1 @@
+{"ok":true,"action":"script","intent":"Inspect the exact 403 response body from /api/v1/pos/bootstrap or /api/v1/cash-registers when logged in as cashier.","value":{"body":null,"headers":null,"status":null},"saved_to":"/home/antigravity/.gemini/jetski/brain/9fae57ec212cfe5fbbc5466d21196021/browser_sandbox/outputs/step_20.json","has_screenshot":true,"has_hud":true}

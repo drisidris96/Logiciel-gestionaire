@@ -1,0 +1,42 @@
+npm notice run smart-gestion-frontend@0.1.0 test
+npm notice run vitest run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/antigravity/smart-gestion/frontend[39m
+
+ [32m✓[39m src/__tests__/app.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase4_pos.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 171[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase3_barcode.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m10 passed[39m[22m[90m (10)[39m
+[2m   Start at [22m 05:47:23
+[2m   Duration [22m 4.51s[2m (environment 66%, import 18%, tests 11%, transform 5%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 3 times[39m[2m · 2.52s total, 66% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+npm notice run smart-gestion-frontend@0.1.0 build
+npm notice run tsc -b && vite build
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2235 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/index.html                   1.24 kB │ gzip:   0.68 kB
+dist/assets/index-5bfNol0x.css   29.35 kB │ gzip:   6.45 kB
+dist/assets/index-5H61_ak5.js   535.82 kB │ gzip: 142.65 kB
+
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+✓ built in 1.43s
+npm notice run smart-gestion-frontend@0.1.0 lint
+npm notice run oxlint
+  help: Effects should synchronize React with external systems. Calling setState synchronously inside an effect starts another render and is usually unnecessary. Derive the value during render, initialize state directly, or update it from the event that caused the change. Use an effect only when synchronizing with an external system.
+  note: React Compiler skipped optimizing this component or hook. Additional guidance: https://react.dev/reference/eslint-plugin-react-hooks/lints/set-state-in-effect
+
+Found 11 warnings and 0 errors.
+Finished in 384ms on 29 files with 116 rules using 2 threads.

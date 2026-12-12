@@ -1,0 +1,15 @@
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/antigravity/smart-gestion/frontend[39m
+
+ [32m✓[39m src/__tests__/app.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[33m 334[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase3_barcode.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase4_pos.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m9 passed[39m[22m[90m (9)[39m
+[2m   Start at [22m 18:22:22
+[2m   Duration [22m 6.68s[2m (environment 68%, import 19%, transform 7%, tests 6%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 3 times[39m[2m · 4.06s total, 68% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+

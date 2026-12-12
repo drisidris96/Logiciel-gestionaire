@@ -1,0 +1,38 @@
+ADDED_CAT_RETAIL_OK
+npm notice run smart-gestion-frontend@0.1.0 test
+npm notice run vitest run --run
+
+[1m[30m[46m RUN [49m[39m[22m [36mv5.1.2 [39m[90m/home/antigravity/smart-gestion/frontend[39m
+
+ [32m✓[39m src/__tests__/app.test.tsx [2m([22m[2m3 tests[22m[2m)[22m[32m 239[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase4_pos.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 175[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase3_barcode.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase6_finance.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m src/__tests__/phase5_supply_chain.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m5 passed[39m[22m[90m (5)[39m
+[2m      Tests [22m [1m[32m14 passed[39m[22m[90m (14)[39m
+[2m   Start at [22m 11:06:42
+[2m   Duration [22m 8.84s[2m (environment 69%, import 13%, transform 11%, tests 7%, worker 1%)[22m
+
+[2mEnvironment [22m [33mjsdom was created 5 times[39m[2m · 5.06s total, 69% of tracked time[22m
+[2m            [22m [2mcreate it once per worker with [22m[33mpool: 'vmThreads'[39m[2m (keeps per-file isolation) or [22m[33misolate: false[39m[2m (shares it across files)[22m
+[2m            [22m [2mlearn more: https://vitest.dev/guide/improving-performance#test-environments[22m
+
+npm notice run smart-gestion-frontend@0.1.0 build
+npm notice run tsc -b && vite build
+vite v8.4.2 building client environment for production...
+transforming...
+✓ 2245 modules transformed.
+rendering chunks...
+computing gzip size...
+[plugin builtin:vite-reporter] 
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rolldownOptions.output.codeSplitting to improve chunking: https://rolldown.rs/reference/OutputOptions.codeSplitting
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.
+dist/index.html                   1.24 kB │ gzip:   0.68 kB
+dist/assets/index-CBRD7QS5.css   31.70 kB │ gzip:   6.81 kB
+dist/assets/index-B3TMwmFw.js   708.47 kB │ gzip: 177.97 kB
+
+✓ built in 1.49s

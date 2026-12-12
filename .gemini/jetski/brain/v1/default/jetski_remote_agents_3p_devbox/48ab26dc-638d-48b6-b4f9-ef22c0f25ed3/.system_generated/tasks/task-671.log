@@ -1,0 +1,45 @@
+INFO:     Started server process [86504]
+INFO:     Waiting for application startup.
+INFO:     Application startup complete.
+INFO:     Uvicorn running on http://0.0.0.0:8000 (Press CTRL+C to quit)
+INFO:     127.0.0.1:56502 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56506 - "POST /api/v1/auth/login HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56522 - "GET /api/v1/pos/bootstrap HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56524 - "GET /api/v1/items HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56542 - "POST /api/v1/pos/sales HTTP/1.1" 409 Conflict
+INFO:     127.0.0.1:56534 - "POST /api/v1/pos/sales HTTP/1.1" 201 Created
+INFO:     127.0.0.1:56552 - "GET /api/v1/items HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56562 - "POST /api/v1/pos/sales HTTP/1.1" 201 Created
+INFO:     127.0.0.1:56572 - "POST /api/v1/pos/sales HTTP/1.1" 201 Created
+INFO:     127.0.0.1:56582 - "POST /api/v1/pos/sales HTTP/1.1" 201 Created
+INFO:     127.0.0.1:56594 - "POST /api/v1/pos/sales HTTP/1.1" 201 Created
+INFO:     127.0.0.1:56604 - "POST /api/v1/pos/sales/e585bdd2-6bca-47e9-874f-2f8bdeea82f2/cancel HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56610 - "POST /api/v1/pos/sales/4ded2ad0-9d9a-4156-96db-c37b94613405/cancel HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56624 - "POST /api/v1/pos/sales/125ebc60-47fb-470f-b3c3-a7aabbf24beb/cancel HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56640 - "POST /api/v1/pos/sales/ec1ae448-063c-4387-8b24-f9de95bdfdfc/cancel HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56648 - "POST /api/v1/pos/sales/89eed379-21fd-4384-bfcf-a341bc85ad2a/cancel HTTP/1.1" 200 OK
+INFO:     127.0.0.1:56650 - "GET /api/v1/items HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46336 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46348 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46362 - "GET /api/v1/settings/organization HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46360 - "GET /api/v1/settings/organization HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46382 - "GET /api/v1/dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46368 - "GET /api/v1/dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46404 - "GET /api/v1/pos/bootstrap HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46392 - "GET /api/v1/pos/bootstrap HTTP/1.1" 200 OK
+INFO:     127.0.0.1:46420 - "GET /api/v1/items?is_active=true&page_size=18 HTTP/1.1" 200 OK
+INFO:     127.0.0.1:58472 - "GET /api/v1/health HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40024 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40014 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40038 - "GET /api/v1/settings/organization HTTP/1.1" 200 OK
+INFO:     127.0.0.1:40044 - "GET /api/v1/settings/organization HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54876 - "GET /api/v1/dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:54866 - "GET /api/v1/dashboard/summary HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52040 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52046 - "GET /api/v1/settings/organization HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52056 - "GET /api/v1/auth/me HTTP/1.1" 200 OK
+INFO:     127.0.0.1:52070 - "GET /api/v1/settings/organization HTTP/1.1" 200 OK
+INFO:     Shutting down
+INFO:     Waiting for application shutdown.
+INFO:     Application shutdown complete.
+INFO:     Finished server process [86504]

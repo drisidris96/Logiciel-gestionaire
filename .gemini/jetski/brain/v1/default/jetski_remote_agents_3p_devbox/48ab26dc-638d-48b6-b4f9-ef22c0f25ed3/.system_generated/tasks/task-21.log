@@ -1,0 +1,157 @@
+ Image postgres:16-alpine Pulling 
+ aaf58bcf4530 Pulling fs layer 0B
+ 916b0eb93fde Pulling fs layer 0B
+ 898651e0ce15 Pulling fs layer 0B
+ 9097855ad67b Pulling fs layer 0B
+ 500db269cc2e Pulling fs layer 0B
+ 0f410340a957 Pulling fs layer 0B
+ 27d27886f93b Pulling fs layer 0B
+ 23754c26a4ad Pulling fs layer 0B
+ 572487191001 Pulling fs layer 0B
+ e2a854d6d25e Pulling fs layer 0B
+ aaf58bcf4530 Downloading 183B
+ aaf58bcf4530 Downloading 183B
+ 916b0eb93fde Downloading 1.049MB
+ 898651e0ce15 Downloading 1.002kB
+ 916b0eb93fde Downloading 3.87MB
+ 898651e0ce15 Downloading 1.002kB
+ 0f410340a957 Download complete 0B
+ 23754c26a4ad Downloading 9.671kB
+ 9097855ad67b Downloading 901.1kB
+ 500db269cc2e Downloading 171B
+ aaf58bcf4530 Download complete 0B
+ 916b0eb93fde Download complete 0B
+ 898651e0ce15 Download complete 0B
+ 572487191001 Downloading 166B
+ 9097855ad67b Download complete 0B
+ 500db269cc2e Download complete 0B
+ 27d27886f93b Downloading 5.243MB
+ e2a854d6d25e Downloading 6.103kB
+ 916b0eb93fde Extracting 1B
+ 23754c26a4ad Download complete 0B
+ 572487191001 Download complete 0B
+ 27d27886f93b Downloading 9.437MB
+ e2a854d6d25e Downloading 6.103kB
+ 916b0eb93fde Extracting 1B
+ 27d27886f93b Downloading 12.58MB
+ e2a854d6d25e Download complete 0B
+ eb872e918173 Download complete 0B
+ 916b0eb93fde Extracting 1B
+ 27d27886f93b Downloading 16.78MB
+ 11c1972e35d8 Download complete 0B
+ 916b0eb93fde Extracting 1B
+ 27d27886f93b Downloading 19.92MB
+ 916b0eb93fde Extracting 1B
+ 27d27886f93b Downloading 24.12MB
+ 916b0eb93fde Pull complete 0B
+ 27d27886f93b Downloading 29.36MB
+ 898651e0ce15 Pull complete 0B
+ 9097855ad67b Extracting 1B
+ 27d27886f93b Downloading 33.55MB
+ 9097855ad67b Pull complete 0B
+ 500db269cc2e Extracting 1B
+ 27d27886f93b Downloading 39.85MB
+ 0f410340a957 Pull complete 0B
+ 500db269cc2e Pull complete 0B
+ 27d27886f93b Downloading 46.14MB
+ 27d27886f93b Downloading 50.33MB
+ 27d27886f93b Downloading 55.57MB
+ 27d27886f93b Downloading 61.87MB
+ 27d27886f93b Downloading 68.16MB
+ 27d27886f93b Downloading 73.4MB
+ 27d27886f93b Downloading 79.69MB
+ 27d27886f93b Downloading 85.98MB
+ 27d27886f93b Downloading 92.27MB
+ 27d27886f93b Downloading 97.52MB
+ 27d27886f93b Downloading 103.8MB
+ 27d27886f93b Downloading 111.1MB
+ 27d27886f93b Download complete 0B
+ 27d27886f93b Extracting 1B
+ 27d27886f93b Extracting 1B
+ 27d27886f93b Extracting 1B
+ 27d27886f93b Extracting 1B
+ 27d27886f93b Extracting 1B
+ 27d27886f93b Extracting 1B
+ 27d27886f93b Extracting 1B
+ 27d27886f93b Extracting 1B
+ 27d27886f93b Extracting 1B
+ 27d27886f93b Extracting 1B
+ 27d27886f93b Extracting 1B
+ 27d27886f93b Extracting 2B
+ 27d27886f93b Extracting 2B
+ 27d27886f93b Extracting 2B
+ 27d27886f93b Extracting 2B
+ 27d27886f93b Extracting 2B
+ 27d27886f93b Extracting 2B
+ 27d27886f93b Extracting 2B
+ 27d27886f93b Extracting 2B
+ 27d27886f93b Extracting 2B
+ 27d27886f93b Extracting 2B
+ 27d27886f93b Extracting 3B
+ 27d27886f93b Extracting 3B
+ 27d27886f93b Extracting 3B
+ 27d27886f93b Extracting 3B
+ 27d27886f93b Extracting 3B
+ 27d27886f93b Extracting 3B
+ 27d27886f93b Extracting 3B
+ 27d27886f93b Extracting 3B
+ 27d27886f93b Extracting 3B
+ 27d27886f93b Extracting 3B
+ 27d27886f93b Extracting 4B
+ 27d27886f93b Extracting 4B
+ 27d27886f93b Extracting 4B
+ 27d27886f93b Extracting 4B
+ 27d27886f93b Extracting 4B
+ 27d27886f93b Extracting 4B
+ 27d27886f93b Extracting 4B
+ 27d27886f93b Extracting 4B
+ 27d27886f93b Extracting 4B
+ 27d27886f93b Extracting 5B
+ 27d27886f93b Extracting 5B
+ 27d27886f93b Extracting 5B
+ 27d27886f93b Extracting 5B
+ 27d27886f93b Extracting 5B
+ 27d27886f93b Extracting 5B
+ 27d27886f93b Extracting 5B
+ 27d27886f93b Extracting 5B
+ 27d27886f93b Extracting 5B
+ 27d27886f93b Extracting 5B
+ 27d27886f93b Extracting 6B
+ 27d27886f93b Extracting 6B
+ 27d27886f93b Extracting 6B
+ 27d27886f93b Extracting 6B
+ 27d27886f93b Extracting 6B
+ 27d27886f93b Extracting 6B
+ 27d27886f93b Extracting 6B
+ 27d27886f93b Extracting 6B
+ 27d27886f93b Extracting 6B
+ 23754c26a4ad Extracting 1B
+ 27d27886f93b Pull complete 0B
+ 23754c26a4ad Pull complete 0B
+ 572487191001 Pull complete 0B
+ e2a854d6d25e Extracting 1B
+ aaf58bcf4530 Pull complete 0B
+ e2a854d6d25e Pull complete 0B
+ Image postgres:16-alpine Pulled 
+ Volume smart-gestion_smart_gestion_pgdata Creating 
+ Network smart-gestion_default Creating 
+ Volume smart-gestion_smart_gestion_pgdata Created 
+ Network smart-gestion_default Created 
+ Container smart_gestion_postgres Creating 
+ Container smart_gestion_postgres Created 
+ Container smart_gestion_postgres Starting 
+ Container smart_gestion_postgres Started 
+npm notice run npx
+npm notice run 'create-vite' frontend --template react-ts --no-interactive --no-immediate
+
+create-vite v9.4.0
+
+│
+◇  Scaffolding project in /home/antigravity/smart-gestion/frontend...
+│
+└  Done. Now run:
+
+  cd frontend
+  npm install
+  npm run dev
+

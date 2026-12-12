@@ -1,0 +1,9 @@
+[project]
+name = "smart-gestion-backend"
+version = "0.1.0"
+description = "SMART GESTION Multi-Activity Offline Business Management System — FastAPI Backend"
+requires-python = ">=3.11"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
