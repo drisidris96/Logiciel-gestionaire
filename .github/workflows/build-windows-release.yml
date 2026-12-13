@@ -51,6 +51,8 @@ jobs:
             --add-data "..\frontend\dist;frontend\dist" `
             --add-data "alembic;alembic" `
             --add-data "alembic.ini;." `
+            --collect-submodules app `
+            --collect-submodules uvicorn `
             --hidden-import uvicorn.logging `
             --hidden-import uvicorn.loops.auto `
             --hidden-import uvicorn.protocols.http.auto `
@@ -58,13 +60,21 @@ jobs:
             app\main.py
 
           # Smoke-test SmartGestionServer.exe on clean Windows runner
-          $proc = Start-Process -FilePath "dist\SmartGestionServer\SmartGestionServer.exe" -WorkingDirectory "dist\SmartGestionServer" -PassThru
-          Start-Sleep -Seconds 5
-          try {
-            $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -TimeoutSec 10
-            Write-Host "Server health OK:" ($health | ConvertTo-Json -Compress)
-          } finally {
-            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          $proc = Start-Process -FilePath "dist\SmartGestionServer\SmartGestionServer.exe" -WorkingDirectory "dist\SmartGestionServer" -RedirectStandardError "server_err.log" -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 20; $i++) {
+            Start-Sleep -Seconds 1
+            try {
+              $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -TimeoutSec 2
+              Write-Host "Server health OK:" ($health | ConvertTo-Json -Compress)
+              $ok = $true
+              break
+            } catch {}
+          }
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          if (-not $ok) {
+            if (Test-Path "server_err.log") { Get-Content "server_err.log" }
+            throw "SmartGestionServer.exe failed to respond on :8000"
           }
 
           New-Item -ItemType Directory -Force -Path ..\release\out | Out-Null
