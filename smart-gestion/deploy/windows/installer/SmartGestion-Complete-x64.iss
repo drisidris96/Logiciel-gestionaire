@@ -73,6 +73,7 @@ Filename: "{app}\server\nssm.exe"; Parameters: "remove SMART_GESTION_Server conf
 Filename: "{app}\server\nssm.exe"; Parameters: "install SMART_GESTION_Server ""{app}\server\SmartGestionServer.exe"""; Flags: runhidden waituntilterminated
 Filename: "{app}\server\nssm.exe"; Parameters: "set SMART_GESTION_Server AppDirectory ""{app}\server"""; Flags: runhidden waituntilterminated
 Filename: "{app}\server\nssm.exe"; Parameters: "set SMART_GESTION_Server Start SERVICE_AUTO_START"; Flags: runhidden waituntilterminated
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$port = (Get-ItemProperty 'HKLM:\SOFTWARE\PostgreSQL\Services\postgresql-x64-16' -ErrorAction SilentlyContinue).Port; if (-not $port) {{ $port = 5432 }}; & '{app}\server\nssm.exe' set SMART_GESTION_Server AppEnvironmentExtra \""DATABASE_URL=postgresql+psycopg://smartgestion:smartgestion_local_2026@127.0.0.1:$port/smart_gestion\"" \""ENVIRONMENT=production\"""""; Flags: runhidden waituntilterminated
 Filename: "{app}\server\nssm.exe"; Parameters: "set SMART_GESTION_Server AppRestartDelay 5000"; Flags: runhidden waituntilterminated
 Filename: "{app}\server\nssm.exe"; Parameters: "start SMART_GESTION_Server"; Flags: runhidden waituntilterminated; StatusMsg: "Starting SMART GESTION Central Server service..."
 
