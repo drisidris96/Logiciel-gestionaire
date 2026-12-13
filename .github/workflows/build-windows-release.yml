@@ -48,6 +48,7 @@ jobs:
         working-directory: smart-gestion/backend
         run: |
           pyinstaller --noconfirm --onedir --name SmartGestionServer `
+            --paths . `
             --add-data "..\frontend\dist;frontend\dist" `
             --add-data "alembic;alembic" `
             --add-data "alembic.ini;." `
