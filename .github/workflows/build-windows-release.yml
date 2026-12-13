@@ -137,7 +137,7 @@ jobs:
       - name: Test Complete Installer on Clean Windows Runner (No Docker)
         working-directory: smart-gestion
         run: |
-          Start-Process -FilePath "release\installers\SMART-GESTION-Complete-Installer-x64.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          Start-Process -FilePath "release\installers\SMART-GESTION-Complete-Installer-x64.exe" -ArgumentList '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG="C:\sg_install.log"' -Wait
           $health = $null
           for ($i = 0; $i -lt 30; $i++) {
             Start-Sleep -Seconds 1
@@ -148,6 +148,7 @@ jobs:
           }
           if (-not $health) {
             Get-Service *postgresql*, SMART_GESTION_Server -ErrorAction SilentlyContinue | Format-Table -AutoSize
+            if (Test-Path "C:\sg_install.log") { Get-Content "C:\sg_install.log" -Tail 50 }
             throw "Installed server did not respond on :8000"
           }
           Write-Host "Installed Server Health:" ($health | ConvertTo-Json -Compress)
