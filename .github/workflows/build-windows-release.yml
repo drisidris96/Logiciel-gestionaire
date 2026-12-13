@@ -122,9 +122,9 @@ jobs:
           Copy-Item -Recurse -Force "build_legacy\pkg\SMART-GESTION-Legacy-x64-win32-x64" "release\electron\"
           Copy-Item -Recurse -Force "build_legacy\pkg\SMART-GESTION-Legacy-x86-win32-ia32" "release\electron\"
           Invoke-WebRequest -Uri "https://get.enterprisedb.com/postgresql/postgresql-16.6-1-windows-x64.exe" -OutFile "release\deps\postgresql-16-windows-x64.exe"
-          Invoke-WebRequest -Uri "https://nssm.cc/release/nssm-2.24.zip" -OutFile "release\deps\nssm.zip"
-          Expand-Archive -Path "release\deps\nssm.zip" -DestinationPath "release\deps\nssm_tmp" -Force
-          Copy-Item "release\deps\nssm_tmp\nssm-2.24\win64\nssm.exe" "release\deps\nssm.exe"
+          choco install nssm -y --no-progress
+          $nssmPath = (Get-Command nssm.exe).Source
+          Copy-Item $nssmPath "release\deps\nssm.exe"
 
       - name: Compile All-in-One & Legacy Windows Installers (Inno Setup)
         working-directory: smart-gestion
