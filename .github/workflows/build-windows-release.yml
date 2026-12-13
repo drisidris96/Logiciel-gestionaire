@@ -138,8 +138,18 @@ jobs:
         working-directory: smart-gestion
         run: |
           Start-Process -FilePath "release\installers\SMART-GESTION-Complete-Installer-x64.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
-          Start-Sleep -Seconds 10
-          $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -TimeoutSec 15
+          $health = $null
+          for ($i = 0; $i -lt 30; $i++) {
+            Start-Sleep -Seconds 1
+            try {
+              $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -TimeoutSec 2
+              break
+            } catch {}
+          }
+          if (-not $health) {
+            Get-Service *postgresql*, SMART_GESTION_Server -ErrorAction SilentlyContinue | Format-Table -AutoSize
+            throw "Installed server did not respond on :8000"
+          }
           Write-Host "Installed Server Health:" ($health | ConvertTo-Json -Compress)
           $st = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/auth/setup-status" -TimeoutSec 10
           if ($st.needs_setup) {

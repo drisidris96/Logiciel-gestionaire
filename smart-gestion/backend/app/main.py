@@ -11,14 +11,15 @@ from sqlalchemy import select
 
 from app.api.v1.router import api_router
 from app.core.config import settings
-from app.core.database import SessionLocal
+from app.core.database import SessionLocal, engine
 from app.db.seed import seed_database
-from app.models import User
+from app.models import Base, User
 
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
     try:
+        Base.metadata.create_all(bind=engine)
         if settings.environment == "development":
             with SessionLocal() as db:
                 if db.scalar(select(User.id).limit(1)) is None:
