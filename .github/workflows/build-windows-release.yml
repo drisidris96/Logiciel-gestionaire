@@ -152,6 +152,11 @@ jobs:
             throw "Installed server did not respond on :8000"
           }
           Write-Host "Installed Server Health:" ($health | ConvertTo-Json -Compress)
+          if ($health.database_status -ne "connected") {
+            if (Test-Path "C:\sg_install.log") { Get-Content "C:\sg_install.log" -Tail 40 }
+            if (Test-Path "C:\Program Files\SMART GESTION\server\.env") { Get-Content "C:\Program Files\SMART GESTION\server\.env" }
+            throw "Database not connected after install!"
+          }
           $st = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/auth/setup-status" -TimeoutSec 10
           if ($st.needs_setup) {
             $setup = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/auth/setup-admin" -ContentType "application/json" -Body '{"full_name":"CI Admin","username":"ciadmin","email":"ci@smartgestion.local","password":"UniqueCIProdPassword!2026"}'
