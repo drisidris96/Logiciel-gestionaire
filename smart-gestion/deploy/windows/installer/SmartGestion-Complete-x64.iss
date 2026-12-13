@@ -57,8 +57,8 @@ Name: "{group}\{cm:UninstallProgram,{#MyAppName}}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\client\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-; 1. Pre-upgrade backup if PostgreSQL 16 & smart_gestion DB already exist (abort on failure)
-Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""$pg = (Get-ItemProperty 'HKLM:\SOFTWARE\PostgreSQL\Installations\*' -ErrorAction SilentlyContinue | Select-Object -First 1).'Base Directory'; if (-not $pg) {{ $pg = 'C:\Program Files\PostgreSQL\16' }}; $dump = Join-Path $pg 'bin\pg_dump.exe'; if (Test-Path $dump) {{ New-Item -ItemType Directory -Force -Path '{app}\backups' | Out-Null; & $dump -U smartgestion -d smart_gestion -f '{app}\backups\pre_upgrade.sql'; if ($LASTEXITCODE -ne 0 -and (Get-Service -Name '*postgresql*' -ErrorAction SilentlyContinue)) {{ Write-Error 'Pre-upgrade backup failed; aborting.'; exit 1 }} }}"""; Flags: runhidden waituntilterminated; StatusMsg: "Backing up existing database (if present)..."
+; 1. Pre-upgrade backup if PostgreSQL 16 service is running (abort on failure)
+Filename: "powershell.exe"; Parameters: "-NoProfile -ExecutionPolicy Bypass -Command ""if ((Get-Service -Name 'postgresql-x64-16' -ErrorAction SilentlyContinue).Status -eq 'Running') {{ $pg = (Get-ItemProperty 'HKLM:\SOFTWARE\PostgreSQL\Installations\postgresql-x64-16' -ErrorAction SilentlyContinue).'Base Directory'; if (-not $pg) {{ $pg = 'C:\Program Files\PostgreSQL\16' }}; $dump = Join-Path $pg 'bin\pg_dump.exe'; if (Test-Path $dump) {{ New-Item -ItemType Directory -Force -Path '{app}\backups' | Out-Null; & $dump -U smartgestion -d smart_gestion -f '{app}\backups\pre_upgrade.sql'; if ($LASTEXITCODE -ne 0) {{ Write-Error 'Pre-upgrade backup failed; aborting.'; exit 1 }} }} }}"""; Flags: runhidden waituntilterminated; StatusMsg: "Backing up existing database (if present)..."
 
 ; 2. Install PostgreSQL 16 silently if not already present
 Filename: "{tmp}\postgresql-16-windows-x64.exe"; Parameters: "--mode unattended --unattendedmodeui none --superpassword ""SmartGestionPG16!"" --servicename ""postgresql-x64-16"" --servicepassword ""SmartGestionPG16!"" --serverport 5432"; Check: not Pg16Installed; Flags: runhidden waituntilterminated; StatusMsg: "Installing PostgreSQL 16 database engine..."
@@ -87,9 +87,7 @@ Filename: "{app}\server\nssm.exe"; Parameters: "remove SMART_GESTION_Server conf
 
 [Code]
 function Pg16Installed: Boolean;
-var
-  Names: TArrayOfString;
 begin
   Result := FileExists('C:\Program Files\PostgreSQL\16\bin\psql.exe') or
-            RegGetSubkeyNames(HKLM64, 'SOFTWARE\PostgreSQL\Installations', Names) and (GetArrayLength(Names) > 0);
+            RegKeyExists(HKLM64, 'SOFTWARE\PostgreSQL\Installations\postgresql-x64-16');
 end;
