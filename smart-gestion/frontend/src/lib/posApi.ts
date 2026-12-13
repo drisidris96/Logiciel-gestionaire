@@ -1,4 +1,4 @@
-import { API_BASE, getStoredToken, requestJson } from './api';
+import { getApiBase, getStoredToken, requestJson } from './api';
 import {
   enqueueOfflineOperation,
   listOfflineOperations,
@@ -110,7 +110,7 @@ export function fetchDailyReport(): Promise<DailyReport> {
 
 export async function fetchSalePdfBlob(id: string, format: ReceiptFormat, language: string): Promise<Blob> {
   const token = getStoredToken();
-  const res = await fetch(`${API_BASE}/pos/sales/${id}/pdf?format=${format}&language=${language}`, {
+  const res = await fetch(`${getApiBase()}/pos/sales/${id}/pdf?format=${format}&language=${language}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     cache: 'no-store',
   });

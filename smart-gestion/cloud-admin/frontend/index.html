@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART GESTION — Cloud Owner Admin</title>
+  <style>
+    :root { --brand:#0f766e; --bg:#f8fafc; --card:#ffffff; --text:#0f172a; --muted:#64748b; --border:#e2e8f0; }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin:0; background:var(--bg); color:var(--text); }
+    header { background:var(--brand); color:#fff; padding:1rem; display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:.5rem; }
+    main { max-width:1100px; margin:1rem auto; padding:0 1rem; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:1rem; margin-bottom:1rem; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(180px,1fr)); gap:.75rem; }
+    input, select, button { padding:.6rem .75rem; border-radius:8px; border:1px solid var(--border); font-size:.9rem; }
+    button { background:var(--brand); color:#fff; border:none; cursor:pointer; font-weight:700; }
+    button.sec { background:#e2e8f0; color:var(--text); }
+    table { width:100%; border-collapse:collapse; font-size:.85rem; overflow-x:auto; display:block; }
+    th, td { padding:.5rem; border-bottom:1px solid var(--border); text-align:start; white-space:nowrap; }
+    nav { display:flex; flex-wrap:wrap; gap:.4rem; margin-bottom:1rem; }
+    .hidden { display:none; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong id="hdr-title">SMART GESTION — Cloud Owner Platform</strong>
+    <div>
+      <button class="sec" onclick="setLang('ar')">العربية</button>
+      <button class="sec" onclick="setLang('fr')">FR</button>
+      <button class="sec" onclick="setLang('en')">EN</button>
+      <button class="sec hidden" id="logout-btn" onclick="logout()">Logout</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="login-view" class="card" style="max-width:420px;margin:2rem auto;">
+      <h2 id="lbl-login">Owner / Employee Login</h2>
+      <form onsubmit="doLogin(event)" class="grid" style="grid-template-columns:1fr;">
+        <input id="u" placeholder="Username" required />
+        <input id="p" type="password" placeholder="Password" required />
+        <input id="t" placeholder="2FA TOTP (if enabled)" />
+        <button type="submit" id="btn-login">Sign In</button>
+      </form>
+      <p id="login-err" style="color:#dc2626;font-size:.85rem;"></p>
+    </section>
+
+    <section id="app-view" class="hidden">
+      <nav>
+        <button onclick="showTab('dash')" id="nav-dash">Dashboard</button>
+        <button onclick="showTab('cust')" id="nav-cust">Customers</button>
+        <button onclick="showTab('lic')" id="nav-lic">Licenses</button>
+        <button onclick="showTab('emp')" id="nav-emp">Employees</button>
+        <button onclick="showTab('audit')" id="nav-audit">Audit Logs</button>
+      </nav>
+
+      <div id="tab-dash" class="card">
+        <div class="grid" id="kpi-grid"></div>
+      </div>
+
+      <div id="tab-cust" class="card hidden">
+        <form onsubmit="addCustomer(event)" class="grid" style="margin-bottom:1rem;">
+          <input id="c-name" placeholder="Customer Name" required />
+          <input id="c-biz" placeholder="Business Name" required />
+          <input id="c-phone" placeholder="Phone" required />
+          <button type="submit">+ Customer</button>
+        </form>
+        <table><thead><tr><th>Name</th><th>Business</th><th>Phone</th></tr></thead><tbody id="cust-tb"></tbody></table>
+      </div>
+
+      <div id="tab-lic" class="card hidden">
+        <form onsubmit="issueLic(event)" class="grid" style="margin-bottom:1rem;">
+          <select id="l-cust"></select>
+          <select id="l-type">
+            <option value="7d_trial">7-Day Trial</option><option value="monthly">Monthly</option>
+            <option value="3_months">3 Months</option><option value="6_months">6 Months</option>
+            <option value="yearly" selected>Yearly</option><option value="lifetime">Lifetime</option>
+          </select>
+          <input id="l-paid" type="number" value="0" placeholder="Paid DZD" />
+          <button type="submit">Issue Signed .sglic</button>
+        </form>
+        <table><thead><tr><th>Serial</th><th>Plan</th><th>Status</th><th>Action</th></tr></thead><tbody id="lic-tb"></tbody></table>
+      </div>
+
+      <div id="tab-emp" class="card hidden">
+        <table><thead><tr><th>Username</th><th>Name</th><th>Role</th></tr></thead><tbody id="emp-tb"></tbody></table>
+      </div>
+
+      <div id="tab-audit" class="card hidden">
+        <table><thead><tr><th>Actor</th><th>Action</th><th>Target</th><th>Time</th></tr></thead><tbody id="aud-tb"></tbody></table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const API = (window.CLOUD_API_BASE || '') + '/api/cloud';
+    let TOKEN = localStorage.getItem('sg_cloud_token') || '';
+    const I18N = {
+      ar: { dir:'rtl', dash:'لوحة التحكم', cust:'الزبائن', lic:'التراخيص', emp:'الموظفون', audit:'سجل التدقيق', login:'تسجيل الدخول' },
+      fr: { dir:'ltr', dash:'Tableau de bord', cust:'Clients', lic:'Licences', emp:'Employés', audit:'Journal d\'audit', login:'Connexion' },
+      en: { dir:'ltr', dash:'Dashboard', cust:'Customers', lic:'Licenses', emp:'Employees', audit:'Audit Logs', login:'Login' },
+    };
+    function setLang(l){
+      const d = I18N[l]; document.documentElement.lang = l; document.documentElement.dir = d.dir;
+      ['dash','cust','lic','emp','audit'].forEach(k => document.getElementById('nav-'+k).textContent = d[k]);
+      document.getElementById('lbl-login').textContent = d.login;
+    }
+    async function req(path, opts={}){
+      const h = { 'Content-Type':'application/json', ...(opts.headers||{}) };
+      if (TOKEN) h['Authorization'] = 'Bearer ' + TOKEN;
+      const r = await fetch(API + path, { ...opts, headers:h });
+      if (!r.ok) throw new Error((await r.json()).detail || r.statusText);
+      return r.json();
+    }
+    async function doLogin(e){
+      e.preventDefault();
+      try {
+        const res = await req('/auth/login', { method:'POST', body:JSON.stringify({ username:u.value, password:p.value, totp_code:t.value||null }) });
+        TOKEN = res.access_token; localStorage.setItem('sg_cloud_token', TOKEN); initApp();
+      } catch(err){ document.getElementById('login-err').textContent = err.message; }
+    }
+    function logout(){ TOKEN=''; localStorage.removeItem('sg_cloud_token'); location.reload(); }
+    function showTab(id){ ['dash','cust','lic','emp','audit'].forEach(x => document.getElementById('tab-'+x).classList.toggle('hidden', x!==id)); }
+    async function initApp(){
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      document.getElementById('logout-btn').classList.remove('hidden');
+      const [fin, custs, lics] = await Promise.all([req('/reports/summary').catch(()=>null), req('/customers').catch(()=>[]), req('/licenses').catch(()=>[])]);
+      if (fin) document.getElementById('kpi-grid').innerHTML = `
+        <div class="card"><div>Sales</div><strong>${fin.total_sales_count}</strong></div>
+        <div class="card"><div>Revenue</div><strong>${fin.total_revenue_dzd} DZD</strong></div>
+        <div class="card"><div>Collected</div><strong>${fin.total_collected_dzd} DZD</strong></div>
+        <div class="card"><div>Outstanding</div><strong>${fin.outstanding_dzd} DZD</strong></div>`;
+      document.getElementById('cust-tb').innerHTML = custs.map(c=>`<tr><td>${c.customer_name}</td><td>${c.business_name}</td><td>${c.phone}</td></tr>`).join('');
+      document.getElementById('l-cust').innerHTML = custs.map(c=>`<option value="${c.id}">${c.business_name}</option>`).join('');
+      document.getElementById('lic-tb').innerHTML = lics.map(l=>`<tr><td>${l.serial_number}</td><td>${l.license_type}</td><td>${l.status}</td><td><button class="sec" onclick="revokeLic('${l.id}')">Revoke</button></td></tr>`).join('');
+      req('/employees').then(es => document.getElementById('emp-tb').innerHTML = es.map(e=>`<tr><td>${e.username}</td><td>${e.full_name}</td><td>${e.role}</td></tr>`).join('')).catch(()=>{});
+      req('/audit-logs').then(as => document.getElementById('aud-tb').innerHTML = as.map(a=>`<tr><td>${a.actor}</td><td>${a.action}</td><td>${a.target_type}</td><td>${a.created_at}</td></tr>`).join('')).catch(()=>{});
+    }
+    async function addCustomer(e){ e.preventDefault(); await req('/customers',{method:'POST',body:JSON.stringify({customer_name:document.getElementById('c-name').value,business_name:document.getElementById('c-biz').value,phone:document.getElementById('c-phone').value})}); initApp(); }
+    async function issueLic(e){ e.preventDefault(); const r = await req('/licenses/issue',{method:'POST',body:JSON.stringify({customer_id:document.getElementById('l-cust').value,license_type:document.getElementById('l-type').value,paid_dzd:document.getElementById('l-paid').value||'0'})}); const blob=new Blob([JSON.stringify(r.envelope,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=r.serial_number+'.sglic'; a.click(); initApp(); }
+    async function revokeLic(id){ await req(`/licenses/${id}/status?status=revoked`,{method:'POST'}); initApp(); }
+    setLang('ar'); if (TOKEN) initApp();
+  </script>
+</body>
+</html>

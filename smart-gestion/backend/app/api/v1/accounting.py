@@ -47,6 +47,7 @@ from app.schemas.finance import (
     PeriodFinancialPoint,
     TreasuryAccountConfig,
 )
+from app.services.document_templates import load_template
 from app.services.finance_exports import render_voucher_pdf
 
 
@@ -527,6 +528,7 @@ def export_expense_voucher_pdf(
     )
     ref_code = f"EXP-{exp.id[:8].upper()}"
     pdf_bytes = render_voucher_pdf(
+        template=load_template(db, org_id, "expense_voucher"),
         org_name=org_name,
         voucher_kind="expense_voucher",
         reference_code=ref_code,

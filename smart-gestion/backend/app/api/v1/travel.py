@@ -13,6 +13,8 @@ from app.core.database import get_db
 from app.models import (
     AuditLog,
     Branch,
+    CashRegister,
+    CashSession,
     Customer,
     Organization,
     OrganizationModule,
@@ -115,6 +117,26 @@ DEFAULT_TEMPLATES: list[dict[str, object]] = [
 
 def _quant2(val: Decimal | int | str) -> Decimal:
     return Decimal(str(val)).quantize(Decimal("0.01"))
+
+
+def _open_cash_session_id(
+    db: Session, org_id: str, branch_id: str, user_id: str, method: str
+) -> str | None:
+    """Link cash receipts to the user's open cash session of the branch, if any."""
+    if method != "cash":
+        return None
+    sess = db.scalar(
+        select(CashSession)
+        .join(CashRegister, CashRegister.id == CashSession.cash_register_id)
+        .where(
+            CashSession.organization_id == org_id,
+            CashRegister.branch_id == branch_id,
+            CashSession.user_id == user_id,
+            CashSession.status == "open",
+        )
+        .limit(1)
+    )
+    return sess.id if sess else None
 
 
 def _client_ip(request: Request) -> str | None:
@@ -390,6 +412,9 @@ def create_travel_file(
                 branch_id=branch.id,
                 direction="inbound",
                 payment_method=payload.payment_method,
+                cash_session_id=_open_cash_session_id(
+                    db, org_id, branch.id, ctx.user.id, payload.payment_method
+                ),
                 amount=init_pay,
                 currency_code=org.default_currency_code if org else "DZD",
                 customer_id=cust.id,
@@ -438,6 +463,8 @@ def update_travel_file(
     if not tf:
         raise HTTPException(status_code=404, detail="Travel file not found")
     _ensure_branch_allowed(ctx, tf.branch_id)
+    if tf.reservation_status == "cancelled":
+        raise HTTPException(status_code=400, detail="Cancelled travel file cannot be modified")
 
     new_total = _quant2(payload.ticket_price + payload.service_charge)
     prev_total = _quant2(tf.total_amount)
@@ -460,12 +487,20 @@ def update_travel_file(
         if cust:
             cust.current_balance = _quant2(Decimal(str(cust.current_balance)) + diff)
 
+    if payload.reservation_status == "cancelled":
+        # Reverse the whole receivable; amounts already paid remain as customer credit.
+        cust = db.get(Customer, tf.customer_id)
+        if cust:
+            cust.current_balance = _quant2(Decimal(str(cust.current_balance)) - new_total)
+
     db.add(
         AuditLog(
             organization_id=org_id,
             branch_id=tf.branch_id,
             user_id=ctx.user.id,
-            action="travel.file_updated",
+            action="travel.file_cancelled"
+            if payload.reservation_status == "cancelled"
+            else "travel.file_updated",
             entity_type="travel_file",
             entity_id=tf.id,
             after_json={
@@ -499,6 +534,8 @@ def record_travel_payment(
     if not tf:
         raise HTTPException(status_code=404, detail="Travel file not found")
     _ensure_branch_allowed(ctx, tf.branch_id)
+    if tf.reservation_status == "cancelled":
+        raise HTTPException(status_code=400, detail="Cannot collect payment on a cancelled file")
 
     due = _quant2(Decimal(str(tf.total_amount)) - Decimal(str(tf.paid_amount)))
     amt = _quant2(payload.amount)
@@ -520,6 +557,9 @@ def record_travel_payment(
             branch_id=tf.branch_id,
             direction="inbound",
             payment_method=payload.payment_method,
+            cash_session_id=_open_cash_session_id(
+                db, org_id, tf.branch_id, ctx.user.id, payload.payment_method
+            ),
             amount=amt,
             currency_code=org.default_currency_code if org else "DZD",
             customer_id=tf.customer_id,

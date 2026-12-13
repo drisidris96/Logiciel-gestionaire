@@ -1,0 +1,161 @@
+name: Build & Test SMART GESTION Windows Release
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Install Backend Dependencies & Run Pytest
+        working-directory: smart-gestion/backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller
+          pytest -q
+
+      - name: Build Frontend & Run Vitest
+        working-directory: smart-gestion/frontend
+        run: |
+          npm ci
+          npm run test
+          npm run build
+
+      - name: Build Central Server (PyInstaller)
+        working-directory: smart-gestion/backend
+        run: |
+          pyinstaller --noconfirm --onedir --name SmartGestionServer `
+            --add-data "..\frontend\dist;frontend\dist" `
+            --add-data "alembic;alembic" `
+            --add-data "alembic.ini;." `
+            --hidden-import uvicorn.logging `
+            --hidden-import uvicorn.loops.auto `
+            --hidden-import uvicorn.protocols.http.auto `
+            --hidden-import uvicorn.lifespan.on `
+            app\main.py
+
+          # Smoke-test SmartGestionServer.exe on clean Windows runner
+          $proc = Start-Process -FilePath "dist\SmartGestionServer\SmartGestionServer.exe" -WorkingDirectory "dist\SmartGestionServer" -PassThru
+          Start-Sleep -Seconds 5
+          try {
+            $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -TimeoutSec 10
+            Write-Host "Server health OK:" ($health | ConvertTo-Json -Compress)
+          } finally {
+            Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          }
+
+          New-Item -ItemType Directory -Force -Path ..\release\out | Out-Null
+          Copy-Item -Recurse ..\deploy\windows dist\SmartGestionServer\deploy-windows
+          Copy-Item ..\docs\INSTALLATION_GUIDE_AR.md, ..\docs\NETWORK_CONFIGURATION_GUIDE.md, ..\docs\BACKUP_AND_RECOVERY_GUIDE.md dist\SmartGestionServer\
+          Compress-Archive -Path dist\SmartGestionServer\* -DestinationPath ..\release\out\SmartGestion-v1.0.0-Central-Server-Win64.zip -Force
+
+      - name: Build Modern Electron Client (Win 10/11 x64 - Electron 35.2.0)
+        working-directory: smart-gestion
+        run: |
+          New-Item -ItemType Directory -Force -Path build_modern\app | Out-Null
+          Copy-Item desktop\package.json, desktop\main.js build_modern\app\
+          Copy-Item -Recurse frontend\dist build_modern\app\dist
+          npx --yes @electron/packager@18.3.6 build_modern\app "SMART-GESTION-Modern-x64" `
+            --platform=win32 --arch=x64 --electron-version=35.2.0 --asar --out=build_modern\pkg --overwrite
+          Copy-Item release\windows\smart-gestion-client.ini, docs\INSTALLATION_GUIDE_AR.md, docs\NETWORK_CONFIGURATION_GUIDE.md "build_modern\pkg\SMART-GESTION-Modern-x64-win32-x64\"
+          Compress-Archive -Path "build_modern\pkg\SMART-GESTION-Modern-x64-win32-x64\*" -DestinationPath release\out\SMART-GESTION-Modern-x64.zip -Force
+
+      - name: Build Legacy Electron Clients (Win 7/8/8.1 x64 & x86 - Electron 22.3.27)
+        working-directory: smart-gestion
+        run: |
+          New-Item -ItemType Directory -Force -Path build_legacy\app | Out-Null
+          Copy-Item desktop\package.json, desktop\main.js build_legacy\app\
+          Copy-Item -Recurse frontend\dist build_legacy\app\dist
+          node desktop\scripts\downlevel-legacy-css.mjs build_legacy\app\dist\assets
+
+          npx --yes @electron/packager@18.3.6 build_legacy\app "SMART-GESTION-Legacy-x64" `
+            --platform=win32 --arch=x64 --electron-version=22.3.27 --asar --out=build_legacy\pkg --overwrite
+          Copy-Item release\windows\smart-gestion-client.ini, docs\INSTALLATION_GUIDE_AR.md, docs\NETWORK_CONFIGURATION_GUIDE.md "build_legacy\pkg\SMART-GESTION-Legacy-x64-win32-x64\"
+          Compress-Archive -Path "build_legacy\pkg\SMART-GESTION-Legacy-x64-win32-x64\*" -DestinationPath release\out\SMART-GESTION-Legacy-x64.zip -Force
+
+          npx --yes @electron/packager@18.3.6 build_legacy\app "SMART-GESTION-Legacy-x86" `
+            --platform=win32 --arch=ia32 --electron-version=22.3.27 --asar --out=build_legacy\pkg --overwrite
+          Copy-Item release\windows\smart-gestion-client.ini, docs\INSTALLATION_GUIDE_AR.md, docs\NETWORK_CONFIGURATION_GUIDE.md "build_legacy\pkg\SMART-GESTION-Legacy-x86-win32-ia32\"
+          Compress-Archive -Path "build_legacy\pkg\SMART-GESTION-Legacy-x86-win32-ia32\*" -DestinationPath release\out\SMART-GESTION-Legacy-x86.zip -Force
+
+      - name: Download Bundled PostgreSQL 16 & NSSM for Offline Installer
+        working-directory: smart-gestion
+        run: |
+          New-Item -ItemType Directory -Force -Path release\deps, release\electron | Out-Null
+          Copy-Item -Recurse -Force "build_modern\pkg\SMART-GESTION-Modern-x64-win32-x64" "release\electron\"
+          Copy-Item -Recurse -Force "build_legacy\pkg\SMART-GESTION-Legacy-x64-win32-x64" "release\electron\"
+          Copy-Item -Recurse -Force "build_legacy\pkg\SMART-GESTION-Legacy-x86-win32-ia32" "release\electron\"
+          Invoke-WebRequest -Uri "https://get.enterprisedb.com/postgresql/postgresql-16.6-1-windows-x64.exe" -OutFile "release\deps\postgresql-16-windows-x64.exe"
+          Invoke-WebRequest -Uri "https://nssm.cc/release/nssm-2.24.zip" -OutFile "release\deps\nssm.zip"
+          Expand-Archive -Path "release\deps\nssm.zip" -DestinationPath "release\deps\nssm_tmp" -Force
+          Copy-Item "release\deps\nssm_tmp\nssm-2.24\win64\nssm.exe" "release\deps\nssm.exe"
+
+      - name: Compile All-in-One & Legacy Windows Installers (Inno Setup)
+        working-directory: smart-gestion
+        run: |
+          iscc deploy\windows\installer\SmartGestion-Complete-x64.iss
+          iscc /DARCH=x64 deploy\windows\installer\SmartGestion-Legacy-Client.iss
+          iscc /DARCH=x86 deploy\windows\installer\SmartGestion-Legacy-Client.iss
+          Get-FileHash release\installers\*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-File -FilePath release\installers\SHA256SUMS.txt -Encoding utf8
+
+      - name: Test Complete Installer on Clean Windows Runner (No Docker)
+        working-directory: smart-gestion
+        run: |
+          Start-Process -FilePath "release\installers\SMART-GESTION-Complete-Installer-x64.exe" -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait
+          Start-Sleep -Seconds 10
+          $health = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -TimeoutSec 15
+          Write-Host "Installed Server Health:" ($health | ConvertTo-Json -Compress)
+          $st = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/auth/setup-status" -TimeoutSec 10
+          if ($st.needs_setup) {
+            $setup = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/auth/setup-admin" -ContentType "application/json" -Body '{"full_name":"CI Admin","username":"ciadmin","email":"ci@smartgestion.local","password":"UniqueCIProdPassword!2026"}'
+            if (-not $setup.access_token) { throw "First-run setup-admin failed!" }
+          }
+          $login = Invoke-RestMethod -Method Post -Uri "http://127.0.0.1:8000/api/v1/auth/login" -ContentType "application/json" -Body '{"username_or_email":"ciadmin","password":"UniqueCIProdPassword!2026"}'
+          if (-not $login.access_token) { throw "Admin login failed after clean install!" }
+          Write-Host "Clean Windows Install + PostgreSQL 16 + Service + First-Run Setup + Admin Login: PASSED"
+
+      - name: Upload Build Artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: smart-gestion-windows-v1.0.0
+          path: |
+            smart-gestion/release/installers/*.exe
+            smart-gestion/release/installers/SHA256SUMS.txt
+            smart-gestion/release/out/*.zip
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-win
+          name: SMART GESTION v1.0.0 (Windows Complete Installers)
+          draft: false
+          prerelease: true
+          files: |
+            smart-gestion/release/installers/SMART-GESTION-Complete-Installer-x64.exe
+            smart-gestion/release/installers/SMART-GESTION-Legacy-Client-Installer-x64.exe
+            smart-gestion/release/installers/SMART-GESTION-Legacy-Client-Installer-x86.exe
+            smart-gestion/release/installers/SHA256SUMS.txt
+            smart-gestion/release/out/SmartGestion-v1.0.0-Central-Server-Win64.zip

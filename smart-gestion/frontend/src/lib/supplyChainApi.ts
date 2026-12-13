@@ -1,4 +1,4 @@
-import { API_BASE, getStoredToken, requestJson } from './api';
+import { getApiBase, getStoredToken, requestJson } from './api';
 import { loadOfflineCache, saveOfflineCache } from './offlineDb';
 import type { PaymentMethod } from '../types/pos';
 import type {
@@ -19,7 +19,7 @@ import type {
 
 async function downloadAuthPdf(path: string, filename: string): Promise<void> {
   const token = getStoredToken();
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${getApiBase()}${path}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     cache: 'no-store',
   });

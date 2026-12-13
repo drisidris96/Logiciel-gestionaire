@@ -74,7 +74,13 @@ export interface CustomerPaymentResult {
 
 export interface CustomerStatementEntry {
   entry_date: string;
-  entry_type: 'opening_balance' | 'sale_invoice' | 'sale_return' | 'payment';
+  entry_type:
+    | 'opening_balance'
+    | 'sale_invoice'
+    | 'sale_return'
+    | 'payment'
+    | 'travel_file'
+    | 'travel_cancellation';
   reference: string;
   description: string;
   debit_amount: string;

@@ -1,0 +1,9 @@
+{$CLOUD_DOMAIN:localhost} {
+    handle /api/cloud/* {
+        reverse_proxy api:8000
+    }
+    handle {
+        root * /srv/frontend
+        file_server
+    }
+}

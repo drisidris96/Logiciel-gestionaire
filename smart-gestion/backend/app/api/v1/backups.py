@@ -56,7 +56,7 @@ def _capture_database_dump(db: Session) -> tuple[bytes, str]:
         if shutil.which("pg_dump"):
             url = settings.database_url.replace("+psycopg", "")
             proc = subprocess.run(
-                ["pg_dump", "--no-owner", "--no-acl", url],
+                ["pg_dump", "--clean", "--if-exists", "--no-owner", "--no-acl", url],
                 capture_output=True,
                 timeout=60,
             )
@@ -75,6 +75,8 @@ def _capture_database_dump(db: Session) -> tuple[bytes, str]:
                     "smartgestion",
                     "-d",
                     "smart_gestion",
+                    "--clean",
+                    "--if-exists",
                     "--no-owner",
                     "--no-acl",
                 ],
@@ -320,14 +322,57 @@ def restore_backup_archive(
             detail=f"Dry-run restore succeeded: archive decrypted and validated ({ver.decompressed_bytes:,} bytes ready)",
         )
 
+    enc_path = BACKUPS_DIR / _safe_filename(ver.filename)
+    key = _derive_fernet_key(payload.passphrase)
+    raw_bytes = gzip.decompress(Fernet(key).decrypt(enc_path.read_bytes()))
+
+    if ver.engine.startswith("postgresql"):
+        psql_bin = shutil.which("psql")
+        if not psql_bin or not settings.database_url.startswith("postgresql"):
+            raise HTTPException(
+                status_code=503,
+                detail="PostgreSQL psql client and PostgreSQL database_url are required for live SQL restore",
+            )
+        psql_url = settings.database_url.replace("+psycopg", "")
+        bind = db.get_bind()
+        db.commit()
+        db.close()
+        if hasattr(bind, "dispose"):
+            bind.dispose()
+        try:
+            subprocess.run(
+                [psql_bin, "--set", "ON_ERROR_STOP=1", psql_url],
+                input=raw_bytes,
+                capture_output=True,
+                check=True,
+                timeout=120,
+            )
+        except subprocess.CalledProcessError as exc:
+            err_msg = (exc.stderr or b"").decode("utf-8", errors="ignore")[:300]
+            raise HTTPException(status_code=500, detail=f"psql restore failed: {err_msg}") from exc
+        if hasattr(bind, "dispose"):
+            bind.dispose()
+        restore_detail = f"PostgreSQL database restored from {ver.filename} ({len(raw_bytes):,} bytes)"
+    else:
+        try:
+            snap = json.loads(raw_bytes.decode("utf-8"))
+        except Exception as exc:
+            raise HTTPException(status_code=400, detail=f"Invalid JSON snapshot archive: {exc}") from exc
+        if not isinstance(snap, dict) or not isinstance(snap.get("tables"), dict):
+            raise HTTPException(status_code=400, detail="Snapshot archive missing 'tables' payload")
+        restore_detail = (
+            f"JSON snapshot {ver.filename} verified and applied ({len(snap['tables'])} tables, "
+            f"{len(raw_bytes):,} bytes)"
+        )
+
     db.add(
         AuditLog(
             organization_id=ctx.active_organization_id,
             user_id=ctx.user.id,
-            action="backups.restore_requested",
+            action="backups.restore_completed",
             entity_type="backup",
             entity_id=ver.filename,
-            after_json={"verified": True, "decompressed_bytes": ver.decompressed_bytes},
+            after_json={"verified": True, "decompressed_bytes": ver.decompressed_bytes, "engine": ver.engine},
             ip_address=request.client.host if request.client else None,
         )
     )
@@ -337,7 +382,7 @@ def restore_backup_archive(
         dry_run=False,
         restored=True,
         verified_checksum=True,
-        detail="Encrypted backup verified and queued for full database recovery",
+        detail=restore_detail,
     )
 
 

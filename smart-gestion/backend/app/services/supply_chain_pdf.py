@@ -10,8 +10,11 @@ from zoneinfo import ZoneInfo
 
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.units import mm
+from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 
+from app.services.document_templates import template_accent, template_footer, template_header
+from app.schemas.operations import DocumentTemplateConfig
 from app.services.barcode_engine import (
     _ensure_unicode_fonts,
     _format_dzd_label,
@@ -182,8 +185,9 @@ def _draw_header_band(
     is_rtl: bool,
     font_bold: str,
     font_reg: str,
+    accent: colors.Color | None = None,
 ) -> float:
-    pdf.setFillColorRGB(0.06, 0.46, 0.43)
+    pdf.setFillColor(accent or colors.HexColor("#0f766e"))
     pdf.rect(0, page_h - 28 * mm, page_w, 28 * mm, stroke=0, fill=1)
     pdf.setFillColorRGB(1, 1, 1)
     pdf.setFont(font_bold, 15)
@@ -346,6 +350,7 @@ def render_supplier_statement_pdf(
     closing_balance: Decimal,
     rows: list[StatementPdfRow],
     language: str = "ar",
+    template: DocumentTemplateConfig | None = None,
 ) -> bytes:
     """Render an A4 chronological Supplier Account Statement PDF."""
     lang = language if language in SC_LABELS else "ar"
@@ -357,6 +362,9 @@ def render_supplier_statement_pdf(
     page_w, page_h = A4
     margin = 15 * mm
     pdf = canvas.Canvas(buf, pagesize=A4)
+    custom_title = template_header(template, lang)
+    custom_footer = template_footer(template, lang)
+    accent = template_accent(template)
     pdf.setTitle(f"Statement-{supplier_code}")
 
     y = _draw_header_band(
@@ -365,11 +373,12 @@ def render_supplier_statement_pdf(
         page_h=page_h,
         margin=margin,
         org_name=org_name,
-        title=lbl["stmt_title"],
+        title=custom_title or lbl["stmt_title"],
         subtitle=f"{supplier_name} ({supplier_code})  |  {_fmt_dt(datetime.now(ALGIERS_TZ))}",
         is_rtl=is_rtl,
         font_bold=font_bold,
         font_reg=font_reg,
+        accent=accent,
     )
 
     pdf.setFillColorRGB(0.12, 0.16, 0.22)
@@ -442,6 +451,8 @@ def render_supplier_statement_pdf(
     pdf.setFont(font_reg, 8)
     pdf.setFillColorRGB(0.45, 0.50, 0.56)
     pdf.drawCentredString(page_w / 2, 12 * mm, _shape_pdf_text(lbl["footer"]))
+    if custom_footer:
+        pdf.drawCentredString(page_w / 2, 7 * mm, _shape_pdf_text(custom_footer))
     pdf.save()
     return buf.getvalue()
 

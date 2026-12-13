@@ -47,6 +47,7 @@ from app.schemas.pos import (
     SalePaymentResponse,
     SaleResponse,
 )
+from app.services.document_templates import load_template
 from app.services.invoice_pdf import (
     InvoiceDocumentData,
     InvoiceLinePdf,
@@ -1206,7 +1207,12 @@ def export_sale_pdf(
     )
 
     pdf_bytes = render_sale_document_pdf(
-        doc_data, paper_format=paper_format, language=language
+        doc_data,
+        paper_format=paper_format,
+        language=language,
+        template=load_template(
+            db, org_id, "invoice" if paper_format == "a4" else "receipt"
+        ),
     )
     filename = f"{sale.invoice_number}-{paper_format}-{language}.pdf"
     return Response(

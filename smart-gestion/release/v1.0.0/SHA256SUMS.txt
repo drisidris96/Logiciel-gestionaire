@@ -1,0 +1,5 @@
+feb29aa5e7f32b8d9486da9f3b5bc113a53232f107861b453b01c31f3ebfb302  release/SMART-GESTION-Modern-x64-Portable.zip
+c6a1e6b513debb3a967e4b1f415db92bbbe0a21f383131bf7231a07c60ea003f  release/SmartGestion-v1.0.0-Central-Server.tar.gz
+b0092b0c569850e198a0f6c23c0d37405a1f6a2adaa280e32c4b65040066b903  release/electron/SMART-GESTION-Legacy-x64-win32-x64/SMART-GESTION-Legacy-x64.exe
+9915acc98df7ec682c6a647b546a401d4d286fd2bee729fa812226d3c379dd41  release/electron/SMART-GESTION-Legacy-x86-win32-ia32/SMART-GESTION-Legacy-x86.exe
+126c8c42e1e0e7b95cc8e6092bb648ff1190a2ae88d5edaea994e8e42dae6d0b  release/electron/SMART-GESTION-Modern-x64-win32-x64/SMART-GESTION-Modern-x64.exe

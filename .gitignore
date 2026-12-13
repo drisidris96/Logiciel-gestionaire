@@ -7,3 +7,6 @@ venv/
 __pycache__/
 *.pyc
 smart-gestion.zip
+smart-gestion/release/electron/
+smart-gestion/release/*.zip
+smart-gestion/release/*.tar.gz

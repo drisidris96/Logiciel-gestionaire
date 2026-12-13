@@ -123,7 +123,14 @@ class CustomerPaymentResponse(BaseModel):
 
 class CustomerStatementEntry(BaseModel):
     entry_date: datetime
-    entry_type: Literal["opening_balance", "sale_invoice", "sale_return", "payment"]
+    entry_type: Literal[
+        "opening_balance",
+        "sale_invoice",
+        "sale_return",
+        "payment",
+        "travel_file",
+        "travel_cancellation",
+    ]
     reference: str
     description: str
     debit_amount: Decimal  # Increases customer debt owed to us

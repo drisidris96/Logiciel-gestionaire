@@ -33,6 +33,7 @@ from app.schemas.supply_chain import (
     SupplierStatementResponse,
     SupplierUpdateRequest,
 )
+from app.services.document_templates import load_template
 from app.services.supply_chain_pdf import StatementPdfRow, render_supplier_statement_pdf
 
 
@@ -597,6 +598,7 @@ def export_supplier_statement_pdf(
         else "SMART GESTION"
     )
     pdf_bytes = render_supplier_statement_pdf(
+        template=load_template(db, org_id, "statement"),
         org_name=org_name,
         supplier_name=sup.company_name,
         supplier_code=sup.code,

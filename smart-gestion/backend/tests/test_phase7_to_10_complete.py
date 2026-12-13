@@ -305,14 +305,15 @@ def test_phase9_security_tenant_isolation_rbac_and_offline_chaos_qa(
 
     # Switch admin to Org 2 and confirm Org 1's customers & travel files are completely invisible
     sw_res = client.post(
-        "/api/v1/organizations/switch",
+        "/api/v1/auth/switch-organization",
         headers=admin,
         json={"organization_id": org2_id},
     )
     assert sw_res.status_code == 200, sw_res.text
     org2_headers = {"Authorization": f"Bearer {sw_res.json()['access_token']}"}
     assert client.get("/api/v1/customers", headers=org2_headers).json()["total"] == 0
-    assert client.get("/api/v1/travel/files", headers=org2_headers).json()["total"] == 0
+    # travel_agency starts disabled for new organizations -> 403 until enabled
+    assert client.get("/api/v1/travel/files", headers=org2_headers).status_code == 403
 
 
 def test_phase10_encrypted_backups_verify_download_restore_and_schedule(

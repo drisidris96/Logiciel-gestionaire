@@ -1,4 +1,4 @@
-import { API_BASE, getStoredToken, requestJson } from './api';
+import { getApiBase, getStoredToken, requestJson } from './api';
 import {
   listOfflineOperations,
   loadOfflineCache,
@@ -25,7 +25,7 @@ import type {
 
 async function downloadAuthFile(path: string, filename: string): Promise<void> {
   const token = getStoredToken();
-  const res = await fetch(`${API_BASE}${path}`, {
+  const res = await fetch(`${getApiBase()}${path}`, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     cache: 'no-store',
   });
@@ -231,6 +231,15 @@ export function resolveSyncConflictApi(opId: string): Promise<SyncOperationRecor
   });
 }
 
+export function retrySyncConflictApi(
+  opId: string
+): Promise<{ idempotency_key: string; status: string }> {
+  return requestJson<{ idempotency_key: string; status: string }>(
+    `/sync/operations/${opId}/retry`,
+    { method: 'POST' }
+  );
+}
+
 // ---------------------------------------------------------------------------
 // Phase 10: Encrypted Backups, Verification, USB Download & Restore
 // ---------------------------------------------------------------------------
@@ -258,7 +267,7 @@ export function verifyBackupApi(filename: string): Promise<BackupVerifyResult> {
 
 export function restoreBackupApi(
   filename: string,
-  payload: { confirm_restore: boolean; dry_run: boolean }
+  payload: { confirm_restore: boolean; dry_run: boolean; passphrase?: string }
 ): Promise<BackupRestoreResult> {
   return requestJson<BackupRestoreResult>(
     `/backups/${encodeURIComponent(filename)}/restore`,

@@ -157,7 +157,20 @@ def process_sync_batch(
             )
         )
         if existing:
-            if existing.payload_hash == phash:
+            if existing.payload_hash == phash and existing.status == "conflict":
+                # Never report a rejected operation as "duplicate": the client would drop it
+                # from its queue although nothing was applied.
+                conflicts += 1
+                results.append(
+                    SyncBatchItemResult(
+                        idempotency_key=op.idempotency_key,
+                        operation_type=op.operation_type,
+                        status="conflict",
+                        message="Operation is in conflict and awaits administrator review",
+                        response_json=existing.response_json,
+                    )
+                )
+            elif existing.payload_hash == phash:
                 duplicates += 1
                 results.append(
                     SyncBatchItemResult(
@@ -374,3 +387,46 @@ def resolve_sync_conflict(
         response_json=op.response_json,
         processed_at=op.processed_at,
     )
+
+
+@router.post("/operations/{op_id}/retry")
+def retry_sync_conflict(
+    op_id: str,
+    request: Request,
+    ctx: AuthContext = Depends(require_permission("backups.manage")),
+    db: Session = Depends(get_db),
+) -> dict[str, str]:
+    """Clear a rejected (never applied) operation so the device's queued copy is re-evaluated."""
+    org_id = ctx.active_organization_id
+    op = db.scalar(
+        select(SyncOperation).where(
+            SyncOperation.id == op_id, SyncOperation.organization_id == org_id
+        )
+    )
+    if not op:
+        raise HTTPException(status_code=404, detail="Sync operation not found")
+    rejected = (
+        op.status == "conflict"
+        and isinstance(op.response_json, dict)
+        and "status_code" in op.response_json
+    )
+    if not rejected:
+        # Applied operations must never be replayed: it would duplicate accounting entries.
+        raise HTTPException(
+            status_code=409, detail="Only rejected (non-applied) conflicts can be retried"
+        )
+    db.add(
+        AuditLog(
+            organization_id=org_id,
+            user_id=ctx.user.id,
+            action="sync.conflict_retry",
+            entity_type="sync_operation",
+            entity_id=op.id,
+            after_json={"idempotency_key": op.idempotency_key},
+            ip_address=request.client.host if request.client else None,
+        )
+    )
+    key = op.idempotency_key
+    db.delete(op)
+    db.commit()
+    return {"idempotency_key": key, "status": "ready_for_retry"}

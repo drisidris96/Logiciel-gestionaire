@@ -2,6 +2,7 @@
 
 from datetime import UTC, datetime
 
+from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session, selectinload
@@ -219,4 +220,54 @@ def switch_organization(
     return TokenResponse(
         access_token=token,
         user=serialize_user_context(db, ctx.user, target_org.id),
+    )
+
+
+class FirstRunSetupRequest(BaseModel):
+    full_name: str = Field(..., min_length=2, max_length=160)
+    username: str = Field(..., min_length=3, max_length=64)
+    email: str = Field(..., min_length=5, max_length=160)
+    password: str = Field(..., min_length=8, max_length=128)
+
+
+@router.get("/setup-status")
+def get_setup_status(db: Session = Depends(get_db)) -> dict[str, bool]:
+    """Return True only when the database has zero users and requires first-run admin setup."""
+    has_user = db.scalar(select(User.id).limit(1)) is not None
+    return {"needs_setup": not has_user}
+
+
+@router.post("/setup-admin", response_model=TokenResponse, status_code=201)
+def setup_first_admin(
+    payload: FirstRunSetupRequest,
+    request: Request,
+    db: Session = Depends(get_db),
+) -> TokenResponse:
+    """Create the initial Super Admin on a fresh database (never overwrites existing installations)."""
+    if db.scalar(select(User.id).limit(1)) is not None:
+        raise HTTPException(status_code=409, detail="Initial administrator setup already completed")
+    if payload.password in ("SmartGestion@2026", "Cashier@2026"):
+        raise HTTPException(status_code=400, detail="Default development passwords are not allowed")
+
+    from app.db.seed import seed_database
+
+    org = seed_database(db)
+    # Remove any seeded dev accounts and replace admin with the user's unique credentials
+    dev_cashier = db.scalar(select(User).where(User.username == "cashier"))
+    if dev_cashier:
+        db.delete(dev_cashier)
+    admin_user = db.scalar(select(User).where(User.username == "admin"))
+    assert admin_user is not None
+    admin_user.full_name = payload.full_name.strip()
+    admin_user.username = payload.username.strip()
+    admin_user.email = payload.email.strip()
+    admin_user.password_hash = hash_password(payload.password)
+    admin_user.is_active = True
+    db.commit()
+    db.refresh(admin_user)
+
+    return login(
+        payload=LoginRequest(username_or_email=admin_user.username, password=payload.password),
+        request=request,
+        db=db,
     )

@@ -43,7 +43,7 @@ const CORE_ITEMS: NavEntry[] = [
   { key: 'pos', icon: ShoppingCart, moduleGate: 'pos', permissionGate: 'pos.operate' },
   { key: 'items', icon: Package, moduleGate: 'items', permissionGate: 'items.view' },
   { key: 'barcodes', icon: Barcode, moduleGate: 'barcodes', permissionGate: 'barcodes.manage' },
-  { key: 'travel_agency', icon: Plane, moduleGate: 'travel_agency', permissionGate: 'travel.manage', phaseBadge: 7 },
+  { key: 'travel_agency', icon: Plane, moduleGate: 'travel_agency', permissionGate: 'travel.manage' },
 ];
 
 const FINANCE_ITEMS: NavEntry[] = [
@@ -59,7 +59,7 @@ const FINANCE_ITEMS: NavEntry[] = [
 const ADMIN_ITEMS: NavEntry[] = [
   { key: 'organizations', icon: Building2 },
   { key: 'users', icon: ShieldCheck },
-  { key: 'backups', icon: HardDriveDownload, moduleGate: 'backups', permissionGate: 'backups.manage', phaseBadge: 10 },
+  { key: 'backups', icon: HardDriveDownload, moduleGate: 'backups', permissionGate: 'backups.manage' },
   { key: 'settings', icon: Settings },
 ];
 
@@ -216,7 +216,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         }}
       >
         <span>{t('app.currencyCode')} ({t('app.currencySymbol')})</span>
-        <span className="sg-num">v0.6-P6</span>
+        <span className="sg-num">v1.0.0</span>
       </div>
     </div>
   );

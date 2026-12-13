@@ -159,3 +159,14 @@
    - Backend `pytest`: `24 passed` (`test_phase1_api.py` through `test_phase6_finance.py`, verifying all 12 reports + PDF + `.xlsx` exports, RBAC, credit settlements, attachments, transfers, and P&L equations).
    - Frontend `vitest`: `14 passed` (`5` test files including `phase6_finance.test.ts`), `oxlint`: `0 errors`, production build (`tsc -b && vite build`): succeeded.
    - End-to-end browser verification on live PostgreSQL 16 confirmed customer `CUS-004` creation, cash debt collection & receipt PDF, statement PDF/Excel export, local PDF attachment upload, expense voucher & PDF, other income, `BANK-BNA -> SAFE-MAIN` transfer balance shift, P&L & debts views, reports PDF/Excel exports, cashier RBAC isolation, and zero horizontal overflow at 1280px across Arabic RTL, French LTR, and English LTR.
+
+## Multi-Network Connectivity System (2026-12-12)
+- Added `backend/app/services/lan_discovery.py` and `backend/app/api/v1/network.py` (`/api/v1/network/info`, `/api/v1/network/bluetooth/export`, `/api/v1/network/bluetooth/import`).
+- Added dynamic server origin support in `frontend/src/lib/api.ts`, `frontend/src/lib/networkManager.ts`, `frontend/src/pages/NetworkSettingsPanel.tsx` (embedded in `SettingsPage.tsx`), and `networkPage` translations (`ar/fr/en`).
+- Verified with `backend/tests/test_network_connectivity.py` (1 passed) and `frontend/src/__tests__/network_connectivity.test.ts` (vitest 18/18 passed).
+- Added device registration/revocation endpoints (`/api/v1/network/devices*`), `vpn` mode in `networkManager.ts`, and `deploy/windows/install-server-service.ps1` for Windows auto-start & recovery.
+- Fixed all 5 `API_BASE` -> `getApiBase()` usages (`api.ts`, `posApi.ts`, `financeApi.ts`, `operationsApi.ts`, `supplyChainApi.ts`).
+- Built standalone Electron desktop clients (`SMART-GESTION-Modern-x64.exe` v35.2.0; `SMART-GESTION-Legacy-x64.exe` & `SMART-GESTION-Legacy-x86.exe` v22.3.27 with `downlevel-legacy-css.mjs`).
+- Added `.github/workflows/build-windows-release.yml` for native Windows Central Server (PyInstaller) + Electron CI & GitHub Release.
+- Added Ed25519 offline licensing (`licensing.py`, `license.py`), `tools/license-admin/` owner panel, `LicenseActivationPanel.tsx`, and `test_licensing_and_devices.py` (2 passed).
+- Built Cloud Owner Administration Platform (`cloud-admin/backend`, `cloud-admin/frontend/index.html`, `cloud-admin/deploy/docker-compose.yml`, `docs/CLOUD_OWNER_DEPLOYMENT.md`); verified with `test_cloud_owner_platform.py` (1 passed).

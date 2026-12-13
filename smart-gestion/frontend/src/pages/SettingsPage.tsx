@@ -2,6 +2,10 @@ import React, { useEffect, useState } from 'react';
 import { Building2, CheckCircle2, Globe2, Palette, Save, Sliders, Upload } from 'lucide-react';
 import { useI18n, type Language } from '../i18n';
 import { updateOrganizationSettings } from '../lib/api';
+import { DocumentTemplatesEditor } from './DocumentTemplatesEditor';
+import { LicenseActivationPanel } from './LicenseActivationPanel';
+import { NetworkSettingsPanel } from './NetworkSettingsPanel';
+import { SyncInspectorPanel } from './SyncInspectorPanel';
 import type { ModuleToggleItem, OrganizationSettings, UserProfile } from '../types';
 
 interface SettingsPageProps {
@@ -493,6 +497,18 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
           ))}
         </div>
       </section>
+
+      {/* 5. Custom Document Templates */}
+      <DocumentTemplatesEditor canEdit={isAdmin} />
+
+      {/* 6. Offline Sync & Conflict Inspector */}
+      <SyncInspectorPanel canManage={isAdmin} />
+
+      {/* 7. Multi-Network Connectivity */}
+      <NetworkSettingsPanel />
+
+      {/* 8. Offline License & 3-Device Authorization */}
+      <LicenseActivationPanel canManage={isAdmin} />
     </form>
   );
 };

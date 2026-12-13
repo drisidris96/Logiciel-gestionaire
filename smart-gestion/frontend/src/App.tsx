@@ -6,13 +6,16 @@ import {
   fetchCurrentUser,
   fetchOrganizationSettings,
   getStoredToken,
+  requestJson,
   setStoredToken,
   updateLanguagePreferenceApi,
 } from './lib/api';
 import { AccountingPage } from './pages/AccountingPage';
+import { BackupsPage } from './pages/BackupsPage';
 import { BarcodesPage } from './pages/BarcodesPage';
 import { CustomersPage } from './pages/CustomersPage';
 import { DashboardPage } from './pages/DashboardPage';
+import { FirstRunSetupPage } from './pages/FirstRunSetupPage';
 import { ItemsPage } from './pages/ItemsPage';
 import { LoginPage } from './pages/LoginPage';
 import { ModulePreviewPage } from './pages/ModulePreviewPage';
@@ -24,6 +27,7 @@ import { PurchasesPage } from './pages/PurchasesPage';
 import { ReportsPage } from './pages/ReportsPage';
 import { SettingsPage } from './pages/SettingsPage';
 import { SuppliersPage } from './pages/SuppliersPage';
+import { TravelAgencyPage } from './pages/TravelAgencyPage';
 import { UsersAndRolesPage } from './pages/UsersAndRolesPage';
 import type { NavKey, OrganizationSettings, UserProfile } from './types';
 
@@ -43,6 +47,7 @@ export const App: React.FC = () => {
   const [user, setUser] = useState<UserProfile | null>(null);
   const [orgSettings, setOrgSettings] = useState<OrganizationSettings | null>(null);
   const [bootstrapping, setBootstrapping] = useState<boolean>(true);
+  const [needsSetup, setNeedsSetup] = useState<boolean>(false);
   const [activeNav, setActiveNav] = useState<NavKey>('dashboard');
   const [focusedBarcodeItemId, setFocusedBarcodeItemId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
@@ -80,7 +85,10 @@ export const App: React.FC = () => {
   useEffect(() => {
     const token = getStoredToken();
     if (!token) {
-      setBootstrapping(false);
+      requestJson<{ needs_setup: boolean }>('/auth/setup-status')
+        .then((r) => setNeedsSetup(Boolean(r.needs_setup)))
+        .catch(() => setNeedsSetup(false))
+        .finally(() => setBootstrapping(false));
       return;
     }
 
@@ -150,6 +158,17 @@ export const App: React.FC = () => {
       >
         {t('app.name')}...
       </div>
+    );
+  }
+
+  if (!user && needsSetup) {
+    return (
+      <FirstRunSetupPage
+        onSetupComplete={(u) => {
+          setNeedsSetup(false);
+          void handleLoginSuccess(u);
+        }}
+      />
     );
   }
 
@@ -243,6 +262,10 @@ export const App: React.FC = () => {
             <CustomersPage key={user.active_organization_id} user={user} orgSettings={orgSettings} />
           ) : activeNav === 'accounting' ? (
             <AccountingPage key={user.active_organization_id} user={user} orgSettings={orgSettings} />
+          ) : activeNav === 'travel_agency' ? (
+            <TravelAgencyPage key={user.active_organization_id} user={user} orgSettings={orgSettings} />
+          ) : activeNav === 'backups' ? (
+            <BackupsPage key={user.active_organization_id} user={user} orgSettings={orgSettings} />
           ) : activeNav === 'reports' ? (
             <ReportsPage key={user.active_organization_id} user={user} orgSettings={orgSettings} />
           ) : (

@@ -1,6 +1,13 @@
-import { API_BASE, getStoredToken, requestJson } from './api';
-import { loadOfflineCache, saveOfflineCache } from './offlineDb';
+import { getApiBase, getStoredToken, requestJson } from './api';
+import { enqueueOfflineOperation, loadOfflineCache, saveOfflineCache } from './offlineDb';
 import type { Language } from '../i18n';
+
+function isNetworkError(err: unknown): boolean {
+  return (
+    err instanceof TypeError ||
+    (err instanceof Error && /Failed to fetch|NetworkError|Load failed/i.test(err.message))
+  );
+}
 import type { PaymentMethod } from '../types/pos';
 import type {
   AccountingStructure,
@@ -24,7 +31,7 @@ async function downloadAuthBlob(pathOrUrl: string, filename: string): Promise<vo
   const token = getStoredToken();
   const fullUrl = pathOrUrl.startsWith('/api/')
     ? pathOrUrl
-    : `${API_BASE}${pathOrUrl}`;
+    : `${getApiBase()}${pathOrUrl}`;
   const res = await fetch(fullUrl, {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     cache: 'no-store',
@@ -110,7 +117,7 @@ export function updateCustomerApi(
   });
 }
 
-export function recordCustomerPaymentApi(
+export async function recordCustomerPaymentApi(
   customerId: string,
   payload: {
     branch_id: string;
@@ -121,10 +128,34 @@ export function recordCustomerPaymentApi(
     reference_note?: string | null;
   }
 ): Promise<CustomerPaymentResult> {
-  return requestJson<CustomerPaymentResult>(`/customers/${customerId}/payments`, {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  try {
+    return await requestJson<CustomerPaymentResult>(`/customers/${customerId}/payments`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    if (isNetworkError(err) || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      const key = `pay-${crypto.randomUUID()}`;
+      await enqueueOfflineOperation({
+        idempotency_key: key,
+        operation_type: 'customer_payment',
+        payload: { customer_id: customerId, ...payload },
+        created_at: new Date().toISOString(),
+      });
+      return {
+        payment_id: 'offline-queued',
+        customer_id: customerId,
+        sale_id: payload.sale_id ?? null,
+        amount: payload.amount,
+        payment_method: payload.payment_method,
+        customer_balance_after: '0.00',
+        sale_due_after: null,
+        sale_status_after: null,
+        paid_at: new Date().toISOString(),
+      };
+    }
+    throw err;
+  }
 }
 
 export async function uploadCustomerAttachmentApi(
@@ -134,7 +165,7 @@ export async function uploadCustomerAttachmentApi(
   const token = getStoredToken();
   const form = new FormData();
   form.append('file', file);
-  const res = await fetch(`${API_BASE}/customers/${customerId}/attachments`, {
+  const res = await fetch(`${getApiBase()}/customers/${customerId}/attachments`, {
     method: 'POST',
     headers: token ? { Authorization: `Bearer ${token}` } : {},
     body: form,
@@ -253,7 +284,7 @@ export async function fetchExpenses(params: {
   }
 }
 
-export function createExpenseApi(payload: {
+export async function createExpenseApi(payload: {
   branch_id: string;
   category: string;
   title: string;
@@ -263,10 +294,38 @@ export function createExpenseApi(payload: {
   cash_session_id?: string | null;
   notes?: string | null;
 }): Promise<ExpenseRecord> {
-  return requestJson<ExpenseRecord>('/accounting/expenses', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+  try {
+    return await requestJson<ExpenseRecord>('/accounting/expenses', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+  } catch (err) {
+    if (isNetworkError(err) || (typeof navigator !== 'undefined' && !navigator.onLine)) {
+      const key = `exp-${crypto.randomUUID()}`;
+      await enqueueOfflineOperation({
+        idempotency_key: key,
+        operation_type: 'expense',
+        payload,
+        created_at: new Date().toISOString(),
+      });
+      return {
+        id: 'offline-queued',
+        organization_id: '',
+        branch_id: payload.branch_id,
+        branch_name_ar: '',
+        branch_name_fr: '',
+        branch_name_en: '',
+        cash_session_id: payload.cash_session_id ?? null,
+        category: payload.category,
+        title: payload.title,
+        amount: payload.amount,
+        payment_method: payload.payment_method,
+        notes: payload.notes ?? null,
+        created_by_name: '',
+      } as ExpenseRecord;
+    }
+    throw err;
+  }
 }
 
 export function downloadExpenseVoucherPdf(

@@ -17,6 +17,8 @@ from app.services.barcode_engine import (
     _format_dzd_label,
     _shape_pdf_text,
 )
+from app.services.document_templates import template_accent, template_footer, template_header
+from app.schemas.operations import DocumentTemplateConfig
 
 
 ALGIERS_TZ = ZoneInfo("Africa/Algiers")
@@ -184,6 +186,7 @@ def render_sale_document_pdf(
     *,
     paper_format: str = "a4",
     language: str = "ar",
+    template: DocumentTemplateConfig | None = None,
 ) -> bytes:
     """Render an A4 sales invoice or 80mm / 58mm thermal receipt as an offline vector PDF."""
     lang = language if language in LABELS else "ar"
@@ -191,6 +194,9 @@ def render_sale_document_pdf(
     m_lbl = METHOD_LABELS[lang]
     font_reg, font_bold = _ensure_unicode_fonts()
     is_rtl = lang == "ar"
+    custom_title = template_header(template, lang)
+    custom_footer = template_footer(template, lang)
+    accent = template_accent(template)
 
     buf = BytesIO()
 
@@ -234,7 +240,7 @@ def render_sale_document_pdf(
         y -= 4.5 * mm
 
         pdf.setFont(font_bold, 8.2 if width_mm == 80 else 7.2)
-        pdf.drawCentredString(cx, y, _shape_pdf_text(f"{lbl['receipt_title']} — {doc.invoice_number}"))
+        pdf.drawCentredString(cx, y, _shape_pdf_text(f"{custom_title or lbl['receipt_title']} — {doc.invoice_number}"))
         y -= 4.2 * mm
 
         pdf.setFont(font_reg, 6.8 if width_mm == 80 else 6.0)
@@ -325,6 +331,9 @@ def render_sale_document_pdf(
         y -= 3.5 * mm
         pdf.setFont(font_reg, 6.2)
         pdf.drawCentredString(cx, y, _shape_pdf_text(lbl["thank_you"]))
+        if custom_footer:
+            y -= 3.2 * mm
+            pdf.drawCentredString(cx, y, _shape_pdf_text(custom_footer[:60]))
 
         pdf.showPage()
         pdf.save()
@@ -339,20 +348,21 @@ def render_sale_document_pdf(
     y = page_h - 18 * mm
 
     # Brand Accent Header Band
-    pdf.setFillColorRGB(0.06, 0.46, 0.43)
+    pdf.setFillColor(accent)
     pdf.rect(margin, y - 16 * mm, page_w - 2 * margin, 18 * mm, stroke=0, fill=1)
     pdf.setFillColorRGB(1, 1, 1)
     pdf.setFont(font_bold, 14)
+    doc_title = custom_title or lbl["invoice_title"]
     if is_rtl:
         pdf.drawRightString(page_w - margin - 6 * mm, y - 6 * mm, _shape_pdf_text(doc.org_name))
         pdf.setFont(font_bold, 11)
-        pdf.drawString(margin + 6 * mm, y - 6 * mm, _shape_pdf_text(lbl["invoice_title"]))
+        pdf.drawString(margin + 6 * mm, y - 6 * mm, _shape_pdf_text(doc_title))
         pdf.setFont(font_reg, 9)
         pdf.drawString(margin + 6 * mm, y - 12 * mm, doc.invoice_number)
     else:
         pdf.drawString(margin + 6 * mm, y - 6 * mm, _shape_pdf_text(doc.org_name))
         pdf.setFont(font_bold, 11)
-        pdf.drawRightString(page_w - margin - 6 * mm, y - 6 * mm, _shape_pdf_text(lbl["invoice_title"]))
+        pdf.drawRightString(page_w - margin - 6 * mm, y - 6 * mm, _shape_pdf_text(doc_title))
         pdf.setFont(font_reg, 9)
         pdf.drawRightString(page_w - margin - 6 * mm, y - 12 * mm, doc.invoice_number)
 
@@ -457,6 +467,8 @@ def render_sale_document_pdf(
     pdf.setFillColorRGB(0.45, 0.50, 0.56)
     pdf.setFont(font_reg, 8.5)
     pdf.drawCentredString(page_w / 2.0, 15 * mm, _shape_pdf_text(lbl["thank_you"]))
+    if custom_footer:
+        pdf.drawCentredString(page_w / 2.0, 10 * mm, _shape_pdf_text(custom_footer))
 
     pdf.showPage()
     pdf.save()

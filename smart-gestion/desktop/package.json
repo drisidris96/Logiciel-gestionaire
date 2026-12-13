@@ -1,0 +1,11 @@
+{
+  "name": "smart-gestion-desktop",
+  "version": "1.0.0",
+  "description": "SMART GESTION Standalone Desktop Client (Modern Win 10/11 + Legacy Win 7/8/8.1)",
+  "main": "main.js",
+  "scripts": {
+    "build:ui": "cd ../frontend && npm run build"
+  },
+  "dependencies": {},
+  "devDependencies": {}
+}

@@ -34,6 +34,7 @@ from app.models import (
     Payment,
     Sale,
     Supplier,
+    TravelFile,
     User,
 )
 from app.schemas.finance import (
@@ -49,6 +50,7 @@ from app.schemas.finance import (
     DocumentLanguageLiteral,
     PaginatedCustomersResponse,
 )
+from app.services.document_templates import load_template
 from app.services.finance_exports import (
     render_customer_statement_pdf,
     render_customer_statement_xlsx,
@@ -649,6 +651,35 @@ def build_customer_statement(
                 )
             )
 
+    travel_files = db.scalars(
+        select(TravelFile)
+        .where(TravelFile.organization_id == org_id, TravelFile.customer_id == cust.id)
+        .order_by(TravelFile.created_at.asc())
+    ).all()
+    for tf in travel_files:
+        tf_total = _quant2(tf.total_amount)
+        raw_events.append(
+            (
+                tf.created_at,
+                "travel_file",
+                tf.file_number,
+                f"Travel file ({tf.file_number} - {tf.destination})",
+                tf_total,
+                Decimal("0.00"),
+            )
+        )
+        if tf.reservation_status == "cancelled":
+            raw_events.append(
+                (
+                    tf.updated_at or tf.created_at,
+                    "travel_cancellation",
+                    f"CXL-{tf.file_number}",
+                    f"Travel file cancelled ({tf.file_number})",
+                    Decimal("0.00"),
+                    tf_total,
+                )
+            )
+
     payments = db.scalars(
         select(Payment)
         .where(
@@ -769,7 +800,12 @@ def export_customer_statement_pdf(
         if org
         else "SMART GESTION"
     )
-    pdf_bytes = render_customer_statement_pdf(org_name=org_name, stmt=stmt, language=language)
+    pdf_bytes = render_customer_statement_pdf(
+        org_name=org_name,
+        stmt=stmt,
+        language=language,
+        template=load_template(db, org_id, "statement"),
+    )
     return Response(
         content=pdf_bytes,
         media_type="application/pdf",

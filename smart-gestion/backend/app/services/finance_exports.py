@@ -12,9 +12,12 @@ from openpyxl.styles import Alignment, Border, Font, PatternFill, Side
 from openpyxl.utils import get_column_letter
 from reportlab.lib.pagesizes import A4, landscape
 from reportlab.lib.units import mm
+from reportlab.lib import colors
 from reportlab.pdfgen import canvas
 
 from app.schemas.finance import AnalyticsReportResponse, CustomerStatementResponse
+from app.services.document_templates import template_accent, template_footer, template_header
+from app.schemas.operations import DocumentTemplateConfig
 from app.services.barcode_engine import (
     _ensure_unicode_fonts,
     _format_dzd_label,
@@ -121,8 +124,9 @@ def _draw_band(
     is_rtl: bool,
     font_bold: str,
     font_reg: str,
+    accent: colors.Color | None = None,
 ) -> float:
-    pdf.setFillColorRGB(0.06, 0.46, 0.43)
+    pdf.setFillColor(accent or colors.HexColor("#0f766e"))
     pdf.rect(0, page_h - 26 * mm, page_w, 26 * mm, stroke=0, fill=1)
     pdf.setFillColorRGB(1, 1, 1)
     pdf.setFont(font_bold, 14)
@@ -149,6 +153,7 @@ def render_customer_statement_pdf(
     org_name: str,
     stmt: CustomerStatementResponse,
     language: str = "ar",
+    template: DocumentTemplateConfig | None = None,
 ) -> bytes:
     lang = language if language in FIN_LABELS else "ar"
     lbl = FIN_LABELS[lang]
@@ -160,6 +165,9 @@ def render_customer_statement_pdf(
     page_w, page_h = A4
     margin = 15 * mm
     pdf = canvas.Canvas(buf, pagesize=A4)
+    custom_title = template_header(template, lang)
+    custom_footer = template_footer(template, lang)
+    accent = template_accent(template)
     pdf.setTitle(f"Customer-Statement-{stmt.customer.code}")
 
     y = _draw_band(
@@ -168,11 +176,12 @@ def render_customer_statement_pdf(
         page_h=page_h,
         margin=margin,
         org_name=org_name,
-        title=lbl["cust_stmt"],
+        title=custom_title or lbl["cust_stmt"],
         subtitle=f"{stmt.customer.full_name} ({stmt.customer.code})  |  {_fmt_dt(datetime.now(ALGIERS_TZ))}",
         is_rtl=is_rtl,
         font_bold=font_bold,
         font_reg=font_reg,
+        accent=accent,
     )
 
     pdf.setFillColorRGB(0.12, 0.16, 0.22)
@@ -245,6 +254,8 @@ def render_customer_statement_pdf(
     pdf.setFont(font_reg, 8)
     pdf.setFillColorRGB(0.45, 0.50, 0.56)
     pdf.drawCentredString(page_w / 2, 12 * mm, _shape_pdf_text(lbl["footer"]))
+    if custom_footer:
+        pdf.drawCentredString(page_w / 2, 7 * mm, _shape_pdf_text(custom_footer))
     pdf.save()
     return buf.getvalue()
 
@@ -320,6 +331,7 @@ def render_voucher_pdf(
     issued_at: datetime,
     notes: str | None = None,
     language: str = "ar",
+    template: DocumentTemplateConfig | None = None,
 ) -> bytes:
     """Render an A4 Payment Receipt or Expense Voucher PDF in Arabic (RTL), French, or English."""
     lang = language if language in FIN_LABELS else "ar"
@@ -333,6 +345,9 @@ def render_voucher_pdf(
     page_w, page_h = A4
     margin = 18 * mm
     pdf = canvas.Canvas(buf, pagesize=A4)
+    custom_title = template_header(template, lang)
+    custom_footer = template_footer(template, lang)
+    accent = template_accent(template)
     pdf.setTitle(f"{reference_code}")
 
     y = _draw_band(
@@ -341,11 +356,12 @@ def render_voucher_pdf(
         page_h=page_h,
         margin=margin,
         org_name=org_name,
-        title=title,
+        title=custom_title or title,
         subtitle=f"{lbl['ref']}: {reference_code}  |  {lbl['date']}: {_fmt_dt(issued_at)}",
         is_rtl=is_rtl,
         font_bold=font_bold,
         font_reg=font_reg,
+        accent=accent,
     )
 
     # Boxed voucher body
@@ -404,6 +420,8 @@ def render_voucher_pdf(
     pdf.setFont(font_reg, 8)
     pdf.setFillColorRGB(0.45, 0.50, 0.56)
     pdf.drawCentredString(page_w / 2, 14 * mm, _shape_pdf_text(lbl["footer"]))
+    if custom_footer:
+        pdf.drawCentredString(page_w / 2, 7 * mm, _shape_pdf_text(custom_footer))
     pdf.save()
     return buf.getvalue()
 

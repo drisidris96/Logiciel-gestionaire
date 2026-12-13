@@ -1,5 +1,5 @@
 {
-  "name": "SMART GESTION — نظام التسيير الذكي",
+  "name": "SMART GESTION \u2014 \u0646\u0638\u0627\u0645 \u0627\u0644\u062a\u0633\u064a\u064a\u0631 \u0627\u0644\u0630\u0643\u064a",
   "short_name": "SMART GESTION",
   "description": "Multi-Activity Offline-First ERP, POS, Inventory & Financial Management System (DZD)",
   "lang": "ar",
@@ -11,10 +11,21 @@
   "orientation": "any",
   "icons": [
     {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
       "src": "/icons/icon.svg",
       "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "type": "image/svg+xml"
     }
   ]
 }

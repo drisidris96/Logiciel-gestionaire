@@ -1,0 +1,42 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-sg_cloud}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-sg_cloud}
+    volumes:
+      - pg_cloud_data:/var/lib/postgresql/data
+
+  api:
+    image: python:3.12-slim
+    restart: unless-stopped
+    working_dir: /app
+    volumes:
+      - ../backend:/app
+    environment:
+      CLOUD_DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-sg_cloud}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-sg_cloud}
+      CLOUD_JWT_SECRET: ${CLOUD_JWT_SECRET:?Set CLOUD_JWT_SECRET in .env}
+      CLOUD_OWNER_PASSWORD: ${CLOUD_OWNER_PASSWORD:?Set CLOUD_OWNER_PASSWORD in .env}
+      OWNER_ED25519_PRIVATE_KEY_PEM: ${OWNER_ED25519_PRIVATE_KEY_PEM:?Set OWNER_ED25519_PRIVATE_KEY_PEM in .env}
+    command: >
+      sh -c "pip install -q fastapi uvicorn sqlalchemy psycopg[binary] bcrypt pyjwt cryptography &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000"
+    depends_on:
+      - postgres
+
+  caddy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ../frontend:/srv/frontend:ro
+      - caddy_data:/data
+
+volumes:
+  pg_cloud_data:
+  caddy_data:

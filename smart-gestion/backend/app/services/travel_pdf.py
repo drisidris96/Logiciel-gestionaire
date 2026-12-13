@@ -130,16 +130,16 @@ def render_travel_voucher_pdf(
     c.setFillColor(colors.white)
     c.setFont(font_bold, 15)
     if is_rtl:
-        c.drawRightString(w - 16 * mm, h - 14 * mm, _shape_pdf_text(org_name, language))
+        c.drawRightString(w - 16 * mm, h - 14 * mm, _shape_pdf_text(org_name))
         c.setFont(font_reg, 11)
-        c.drawRightString(w - 16 * mm, h - 23 * mm, _shape_pdf_text(title_text, language))
+        c.drawRightString(w - 16 * mm, h - 23 * mm, _shape_pdf_text(title_text))
         if org_tax_id and (not template or template.show_tax_id):
             c.setFont(font_reg, 8.5)
             c.drawString(16 * mm, h - 14 * mm, f"NIF: {org_tax_id}")
     else:
-        c.drawString(16 * mm, h - 14 * mm, _shape_pdf_text(org_name, language))
+        c.drawString(16 * mm, h - 14 * mm, _shape_pdf_text(org_name))
         c.setFont(font_reg, 11)
-        c.drawString(16 * mm, h - 23 * mm, _shape_pdf_text(title_text, language))
+        c.drawString(16 * mm, h - 23 * mm, _shape_pdf_text(title_text))
         if org_tax_id and (not template or template.show_tax_id):
             c.setFont(font_reg, 8.5)
             c.drawRightString(w - 16 * mm, h - 14 * mm, f"NIF: {org_tax_id}")
@@ -179,15 +179,15 @@ def render_travel_voucher_pdf(
         c.setFillColor(colors.HexColor("#475569"))
         c.setFont(font_bold, 9.5)
         if is_rtl:
-            c.drawRightString(w - 22 * mm, row_y, _shape_pdf_text(f"{k}:", language))
+            c.drawRightString(w - 22 * mm, row_y, _shape_pdf_text(f"{k}:"))
             c.setFillColor(colors.HexColor("#0f172a"))
             c.setFont(font_reg, 9.5)
-            c.drawRightString(w - 72 * mm, row_y, _shape_pdf_text(v, language))
+            c.drawRightString(w - 72 * mm, row_y, _shape_pdf_text(v))
         else:
-            c.drawString(22 * mm, row_y, _shape_pdf_text(f"{k}:", language))
+            c.drawString(22 * mm, row_y, _shape_pdf_text(f"{k}:"))
             c.setFillColor(colors.HexColor("#0f172a"))
             c.setFont(font_reg, 9.5)
-            c.drawString(72 * mm, row_y, _shape_pdf_text(v, language))
+            c.drawString(72 * mm, row_y, _shape_pdf_text(v))
         row_y -= 8.5 * mm
 
     # Financial summary table
@@ -210,18 +210,18 @@ def render_travel_voucher_pdf(
         c.setFillColor(accent if is_bold else colors.HexColor("#0f172a"))
         amt_str = _format_dzd_label(Decimal(str(amt)), language)
         if is_rtl:
-            c.drawRightString(w - 22 * mm, fy, _shape_pdf_text(label_txt, language))
-            c.drawString(22 * mm, fy, _shape_pdf_text(amt_str, language))
+            c.drawRightString(w - 22 * mm, fy, _shape_pdf_text(label_txt))
+            c.drawString(22 * mm, fy, _shape_pdf_text(amt_str))
         else:
-            c.drawString(22 * mm, fy, _shape_pdf_text(label_txt, language))
-            c.drawRightString(w - 22 * mm, fy, _shape_pdf_text(amt_str, language))
+            c.drawString(22 * mm, fy, _shape_pdf_text(label_txt))
+            c.drawRightString(w - 22 * mm, fy, _shape_pdf_text(amt_str))
         fy -= 9.5 * mm
 
     # Footer
     if footer_text:
         c.setFillColor(colors.HexColor("#64748b"))
         c.setFont(font_reg, 8.5)
-        c.drawCentredString(w / 2, 16 * mm, _shape_pdf_text(footer_text, language))
+        c.drawCentredString(w / 2, 16 * mm, _shape_pdf_text(footer_text))
 
     c.showPage()
     c.save()

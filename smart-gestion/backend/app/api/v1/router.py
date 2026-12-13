@@ -13,6 +13,8 @@ from app.api.v1 import (
     dashboard,
     health,
     inventory,
+    license,
+    network,
     organizations,
     pos,
     purchases,
@@ -37,6 +39,8 @@ api_router.include_router(cash_register.router)
 api_router.include_router(pos.router)
 api_router.include_router(suppliers.router)
 api_router.include_router(inventory.router)
+api_router.include_router(network.router)
+api_router.include_router(license.router)
 api_router.include_router(purchases.router)
 api_router.include_router(customers.router)
 api_router.include_router(accounting.router)

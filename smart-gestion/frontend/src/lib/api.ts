@@ -29,6 +29,34 @@ import type {
 } from '../types';
 import { loadOfflineCache, saveOfflineCache } from './offlineDb';
 
+const SERVER_ORIGIN_KEY = 'sg_server_origin';
+
+export function getServerOrigin(): string {
+  try {
+    return (window.localStorage.getItem(SERVER_ORIGIN_KEY) || '').replace(/\/+$/, '');
+  } catch {
+    return '';
+  }
+}
+
+export function setServerOrigin(origin: string): void {
+  try {
+    const clean = origin.trim().replace(/\/+$/, '');
+    if (clean) {
+      window.localStorage.setItem(SERVER_ORIGIN_KEY, clean);
+    } else {
+      window.localStorage.removeItem(SERVER_ORIGIN_KEY);
+    }
+  } catch {
+    // ignore
+  }
+}
+
+export function getApiBase(): string {
+  const origin = getServerOrigin();
+  return origin ? `${origin}/api/v1` : '/api/v1';
+}
+
 export const API_BASE = '/api/v1';
 const TOKEN_KEY = 'sg_access_token';
 
@@ -65,7 +93,7 @@ export async function requestJson<T>(path: string, init: RequestInit = {}): Prom
   let lastError: unknown;
   for (let attempt = 0; attempt < 2; attempt += 1) {
     try {
-      const response = await fetch(`${API_BASE}${path}`, {
+      const response = await fetch(`${getApiBase()}${path}`, {
         ...init,
         headers,
         cache: 'no-store',
@@ -665,7 +693,7 @@ export async function downloadBarcodeLabelsPdfApi(payload: {
   const headers = new Headers({ 'Content-Type': 'application/json' });
   if (token) headers.set('Authorization', `Bearer ${token}`);
 
-  const res = await fetch(`${API_BASE}/barcodes/labels/pdf`, {
+  const res = await fetch(`${getApiBase()}/barcodes/labels/pdf`, {
     method: 'POST',
     headers,
     body: JSON.stringify(payload),

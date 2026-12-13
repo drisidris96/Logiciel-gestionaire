@@ -13,6 +13,13 @@ from app.main import app
 from app.models import Base
 
 
+@pytest.fixture(autouse=True)
+def _isolate_file_dirs(tmp_path, monkeypatch) -> None:
+    """Keep test-generated backups and customer attachments out of the source tree."""
+    monkeypatch.setattr("app.api.v1.backups.BACKUPS_DIR", tmp_path / "backups")
+    monkeypatch.setattr("app.api.v1.customers.ATTACHMENTS_DIR", tmp_path / "attachments")
+
+
 @pytest.fixture()
 def db_session() -> Generator[Session, None, None]:
     """Create a fresh in-memory database with all 34 tables and seeded baseline records."""
