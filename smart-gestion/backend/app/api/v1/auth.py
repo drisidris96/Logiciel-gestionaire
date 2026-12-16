@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import or_, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.api.deps import (
@@ -70,8 +70,8 @@ def login(
         .options(selectinload(User.user_roles).selectinload(UserRole.role))
         .where(
             or_(
-                User.username == identifier,
-                User.email == identifier,
+                func.lower(User.username) == identifier,
+                func.lower(User.email) == identifier,
             )
         )
     )
@@ -259,8 +259,8 @@ def setup_first_admin(
     admin_user = db.scalar(select(User).where(User.username == "admin"))
     assert admin_user is not None
     admin_user.full_name = payload.full_name.strip()
-    admin_user.username = payload.username.strip()
-    admin_user.email = payload.email.strip()
+    admin_user.username = payload.username.strip().lower()
+    admin_user.email = payload.email.strip().lower()
     admin_user.password_hash = hash_password(payload.password)
     admin_user.is_active = True
     db.commit()
