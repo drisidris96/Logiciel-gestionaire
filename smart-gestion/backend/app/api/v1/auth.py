@@ -1,6 +1,7 @@
 """Authentication, profile permissions, password change, language preference, and tenant switching."""
 
 from datetime import UTC, datetime
+import secrets
 
 from pydantic import BaseModel, Field
 from fastapi import APIRouter, Depends, HTTPException, Request, status
@@ -252,10 +253,11 @@ def setup_first_admin(
     from app.db.seed import seed_database
 
     org = seed_database(db)
-    # Remove any seeded dev accounts and replace admin with the user's unique credentials
+    # Disable any seeded dev cashier account (avoid deleting due to FK references in seeded demo rows)
     dev_cashier = db.scalar(select(User).where(User.username == "cashier"))
     if dev_cashier:
-        db.delete(dev_cashier)
+        dev_cashier.is_active = False
+        dev_cashier.password_hash = hash_password(secrets.token_urlsafe(32))
     admin_user = db.scalar(select(User).where(User.username == "admin"))
     assert admin_user is not None
     admin_user.full_name = payload.full_name.strip()
