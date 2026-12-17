@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Database, Globe, Lock, Moon, Server, ShieldCheck, Sun, User } from 'lucide-react';
+import { Database, Globe, Lock, Moon, Server, ShieldCheck, Sun } from 'lucide-react';
 import { useI18n, type Language } from '../i18n';
 import { fetchHealth, loginApi } from '../lib/api';
 import type { HealthStatus, UserProfile } from '../types';
@@ -16,8 +16,8 @@ export const LoginPage: React.FC<LoginPageProps> = ({
   onLoginSuccess,
 }) => {
   const { language, setLanguage, t } = useI18n();
-  const [usernameOrEmail, setUsernameOrEmail] = useState('admin');
-  const [password, setPassword] = useState('SmartGestion@2026');
+  const [usernameOrEmail, setUsernameOrEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [health, setHealth] = useState<HealthStatus | null>(null);
@@ -192,45 +192,6 @@ export const LoginPage: React.FC<LoginPageProps> = ({
               <span>{submitting ? t('auth.signingIn') : t('auth.signIn')}</span>
             </button>
           </form>
-
-          {/* Quick Account Fillers for Phase 1 Verification */}
-          <div
-            className="mt-6 pt-5"
-            style={{ borderTop: '1px solid var(--sg-border)' }}
-          >
-            <div
-              className="text-xs font-bold mb-2.5"
-              style={{ color: 'var(--sg-text-muted)' }}
-            >
-              {t('auth.quickAccounts')}
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <button
-                id="fill-admin-btn"
-                type="button"
-                onClick={() => {
-                  setUsernameOrEmail('admin');
-                  setPassword('SmartGestion@2026');
-                }}
-                className="sg-btn-secondary !text-xs !justify-start"
-              >
-                <User className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{t('auth.fillAdmin')}</span>
-              </button>
-              <button
-                id="fill-cashier-btn"
-                type="button"
-                onClick={() => {
-                  setUsernameOrEmail('cashier');
-                  setPassword('Cashier@2026');
-                }}
-                className="sg-btn-secondary !text-xs !justify-start"
-              >
-                <User className="w-3.5 h-3.5 shrink-0" />
-                <span className="truncate">{t('auth.fillCashier')}</span>
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Live Local Server & PostgreSQL Status Bar */}
