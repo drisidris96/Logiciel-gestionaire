@@ -95,10 +95,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     if (visibleItems.length === 0) return null;
 
     return (
-      <div className="mb-5">
+      <div className="mb-4">
         <div
-          className="px-3 mb-2 text-xs font-bold uppercase tracking-wider"
-          style={{ color: 'var(--sg-text-muted)' }}
+          className="px-3 mb-2 text-[11px] font-bold uppercase tracking-wider"
+          style={{ color: 'rgba(191, 219, 254, 0.55)' }}
         >
           {t(groupLabelKey)}
         </div>
@@ -115,24 +115,25 @@ export const Sidebar: React.FC<SidebarProps> = ({
                     onSelectNav(entry.key);
                     onCloseMobile();
                   }}
-                  className="w-full flex items-center justify-between gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold transition-colors cursor-pointer"
+                  className="w-full flex items-center justify-between gap-2.5 px-3.5 py-2.5 rounded-xl text-sm font-bold transition-all cursor-pointer"
                   style={{
-                    backgroundColor: isActive ? 'var(--sg-brand)' : 'transparent',
-                    color: isActive ? '#ffffff' : 'var(--sg-text-secondary)',
+                    background: isActive
+                      ? 'linear-gradient(90deg, #0ea5e9 0%, #2563eb 100%)'
+                      : 'transparent',
+                    color: isActive ? '#ffffff' : 'rgba(226, 232, 240, 0.88)',
+                    boxShadow: isActive ? '0 6px 18px -4px rgba(14, 165, 233, 0.55)' : 'none',
                   }}
                 >
                   <span className="flex items-center gap-3 truncate">
-                    <Icon className="w-4.5 h-4.5 shrink-0" />
+                    <Icon className="w-5 h-5 shrink-0" />
                     <span className="truncate">{t(`nav.${entry.key}`)}</span>
                   </span>
                   {entry.phaseBadge && (
                     <span
                       className="text-[11px] px-1.5 py-0.5 rounded-md font-mono shrink-0"
                       style={{
-                        backgroundColor: isActive
-                          ? 'rgba(255,255,255,0.22)'
-                          : 'var(--sg-surface-muted)',
-                        color: isActive ? '#ffffff' : 'var(--sg-text-muted)',
+                        backgroundColor: 'rgba(255,255,255,0.16)',
+                        color: '#ffffff',
                       }}
                     >
                       P{entry.phaseBadge}
@@ -149,41 +150,44 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const navContent = (
     <div
-      className="flex flex-col h-full w-72 shrink-0 select-none"
+      className="flex flex-col h-full w-72 shrink-0 select-none text-white"
       style={{
-        backgroundColor: 'var(--sg-surface)',
-        borderInlineEnd: '1px solid var(--sg-border)',
+        background: 'linear-gradient(180deg, #0f2454 0%, #091738 100%)',
+        boxShadow: '4px 0 24px rgba(9, 23, 56, 0.18)',
       }}
     >
       <div
-        className="flex items-center justify-between gap-3 px-4 py-4"
-        style={{ borderBottom: '1px solid var(--sg-border)' }}
+        className="flex items-center justify-between gap-3 px-4 py-5"
+        style={{ borderBottom: '1px solid rgba(255,255,255,0.08)' }}
       >
         <div className="flex items-center gap-3 min-w-0">
           {orgSettings?.logo_url ? (
             <img
               src={orgSettings.logo_url}
               alt={orgDisplayName}
-              className="w-10 h-10 rounded-xl object-cover shrink-0 border"
-              style={{ borderColor: 'var(--sg-border)' }}
+              className="w-11 h-11 rounded-2xl object-cover shrink-0 border border-white/20"
             />
           ) : (
-            <img
-              src="/favicon.svg"
-              alt="SMART GESTION"
-              className="w-10 h-10 rounded-xl object-cover shrink-0"
-            />
+            <div
+              className="w-11 h-11 rounded-2xl flex items-center justify-center shrink-0 shadow-lg"
+              style={{
+                background: 'linear-gradient(135deg, #0ea5e9 0%, #2563eb 100%)',
+              }}
+            >
+              <ShoppingCart className="w-6 h-6 text-white" />
+            </div>
           )}
           <div className="min-w-0">
-            <div className="font-extrabold text-sm tracking-tight truncate">
-              {t('app.name')}
+            <div className="font-black text-base tracking-tight leading-none flex items-center gap-1" dir="ltr">
+              <span className="text-white">SMART</span>
+              <span style={{ color: '#f59e0b' }}>GESTION</span>
             </div>
             <div
-              className="text-xs truncate"
-              style={{ color: 'var(--sg-text-muted)' }}
+              className="text-[11px] truncate mt-1"
+              style={{ color: 'rgba(191, 219, 254, 0.75)' }}
               title={orgDisplayName}
             >
-              {orgDisplayName}
+              Gérez mieux... Vendez plus...
             </div>
           </div>
         </div>
@@ -192,8 +196,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           onClick={onCloseMobile}
           aria-label={t('nav.closeMenu')}
-          className="lg:hidden p-2 rounded-lg cursor-pointer"
-          style={{ color: 'var(--sg-text-muted)' }}
+          className="lg:hidden p-2 rounded-lg cursor-pointer text-blue-200 hover:bg-white/10"
         >
           <X className="w-5 h-5" />
         </button>
@@ -205,19 +208,22 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {renderSection('nav.adminGroup', ADMIN_ITEMS)}
       </nav>
 
-      <div
-        className="px-4 py-3 text-xs space-y-1.5"
-        style={{
-          borderTop: '1px solid var(--sg-border)',
-          color: 'var(--sg-text-muted)',
-        }}
-      >
-        <div className="flex items-center justify-between">
-          <span>{t('app.currencyCode')} ({t('app.currencySymbol')})</span>
-          <span className="sg-num">v1.0.0</span>
-        </div>
-        <div className="text-[10px] leading-tight opacity-80" dir="ltr">
-          benmazouza boubaker esseddik (driss) Tous droits réservés 2027
+      <div className="p-3">
+        <div
+          className="px-3.5 py-3 rounded-2xl text-xs space-y-1.5"
+          style={{
+            backgroundColor: 'rgba(255, 255, 255, 0.07)',
+            border: '1px solid rgba(255, 255, 255, 0.1)',
+            color: 'rgba(219, 234, 254, 0.85)',
+          }}
+        >
+          <div className="flex items-center justify-between font-bold">
+            <span>{t('app.currencyCode')} ({t('app.currencySymbol')})</span>
+            <span className="sg-num text-sky-300">v1.0.0</span>
+          </div>
+          <div className="text-[10px] leading-tight opacity-80" dir="ltr">
+            benmazouza boubaker esseddik (driss) Tous droits réservés 2027
+          </div>
         </div>
       </div>
     </div>

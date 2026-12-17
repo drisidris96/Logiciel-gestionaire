@@ -1,5 +1,5 @@
 import React from 'react';
-import { Building2, Globe, LogOut, Menu, Moon, Sun, Wifi, WifiOff } from 'lucide-react';
+import { Building2, Calendar, Globe, LogOut, Menu, Moon, Sun, UserCircle2, Wifi, WifiOff } from 'lucide-react';
 import { useI18n, type Language } from '../i18n';
 import type { OrganizationSettings, UserProfile } from '../types';
 
@@ -34,6 +34,10 @@ export const Topbar: React.FC<TopbarProps> = ({
 }) => {
   const { language, t, pickLocalized } = useI18n();
   const primaryRole = user.roles[0] || 'read_only';
+  const todayFormatted = new Intl.DateTimeFormat(
+    language === 'ar' ? 'ar-DZ' : language === 'fr' ? 'fr-FR' : 'en-US',
+    { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }
+  ).format(new Date());
 
   return (
     <header
@@ -41,9 +45,10 @@ export const Topbar: React.FC<TopbarProps> = ({
       style={{
         backgroundColor: 'var(--sg-surface)',
         borderBottom: '1px solid var(--sg-border)',
+        boxShadow: 'var(--sg-shadow-sm)',
       }}
     >
-      <div className="flex items-center gap-2.5 flex-wrap">
+      <div className="flex items-center gap-3 flex-wrap">
         <button
           id="topbar-open-menu"
           type="button"
@@ -122,6 +127,19 @@ export const Topbar: React.FC<TopbarProps> = ({
           })}
         </div>
 
+        {/* Date Pill */}
+        <div
+          className="hidden xl:inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs font-bold"
+          style={{
+            backgroundColor: 'var(--sg-surface-muted)',
+            border: '1px solid var(--sg-border)',
+            color: 'var(--sg-text-secondary)',
+          }}
+        >
+          <Calendar className="w-3.5 h-3.5" style={{ color: 'var(--sg-brand)' }} />
+          <span>{todayFormatted}</span>
+        </div>
+
         {/* Light / Dark Theme Toggle */}
         <button
           id="topbar-theme-toggle"
@@ -134,15 +152,23 @@ export const Topbar: React.FC<TopbarProps> = ({
           {theme === 'dark' ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
         </button>
 
-        {/* User Badge */}
+        {/* User Badge with Avatar */}
         <div
-          className="hidden sm:flex flex-col text-end px-2"
+          className="hidden sm:flex items-center gap-2.5 px-2.5"
           style={{ borderInlineStart: '1px solid var(--sg-border)' }}
         >
-          <span className="text-xs font-bold leading-tight">{user.full_name}</span>
-          <span className="text-[11px]" style={{ color: 'var(--sg-text-muted)' }}>
-            {t(`roles.${primaryRole}`)}
-          </span>
+          <div
+            className="w-9 h-9 rounded-full flex items-center justify-center text-white shrink-0"
+            style={{ background: 'linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%)' }}
+          >
+            <UserCircle2 className="w-5 h-5" />
+          </div>
+          <div className="flex flex-col text-start">
+            <span className="text-xs font-extrabold leading-tight">{user.full_name}</span>
+            <span className="text-[11px] font-semibold" style={{ color: 'var(--sg-text-muted)' }}>
+              {t(`roles.${primaryRole}`)}
+            </span>
+          </div>
         </div>
 
         {/* Logout */}

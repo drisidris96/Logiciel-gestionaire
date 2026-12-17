@@ -9,22 +9,22 @@
   --sg-brand: #2563eb;
   --sg-brand-hover: #1d4ed8;
   --sg-brand-soft: rgba(37, 99, 235, 0.12);
-  --sg-bg: #f4f6f8;
+  --sg-bg: #eef3fb;
   --sg-surface: #ffffff;
-  --sg-surface-muted: #f8fafc;
-  --sg-border: #e2e8f0;
-  --sg-border-strong: #cbd5e1;
+  --sg-surface-muted: #f4f7fd;
+  --sg-border: #e1e8f5;
+  --sg-border-strong: #c8d6ee;
   --sg-text: #0f172a;
-  --sg-text-secondary: #475569;
+  --sg-text-secondary: #334155;
   --sg-text-muted: #64748b;
-  --sg-success: #15803d;
-  --sg-success-soft: rgba(21, 128, 61, 0.12);
-  --sg-warning: #b45309;
-  --sg-warning-soft: rgba(180, 83, 9, 0.14);
-  --sg-danger: #b91c1c;
-  --sg-danger-soft: rgba(185, 28, 28, 0.12);
-  --sg-shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-  --sg-shadow-md: 0 8px 24px -6px rgba(15, 23, 42, 0.08);
+  --sg-success: #16a34a;
+  --sg-success-soft: rgba(22, 163, 74, 0.12);
+  --sg-warning: #d97706;
+  --sg-warning-soft: rgba(217, 119, 6, 0.14);
+  --sg-danger: #dc2626;
+  --sg-danger-soft: rgba(220, 38, 38, 0.12);
+  --sg-shadow-sm: 0 4px 14px -2px rgba(15, 36, 84, 0.06);
+  --sg-shadow-md: 0 12px 28px -6px rgba(15, 36, 84, 0.12);
 }
 
 [data-theme="dark"] {
@@ -73,9 +73,9 @@ body {
 .sg-card {
   background-color: var(--sg-surface);
   border: 1px solid var(--sg-border);
-  border-radius: 0.875rem;
+  border-radius: 1.125rem;
   box-shadow: var(--sg-shadow-sm);
-  transition: border-color 150ms ease, box-shadow 150ms ease;
+  transition: border-color 150ms ease, box-shadow 150ms ease, transform 150ms ease;
 }
 
 .sg-card-interactive:hover {
@@ -92,7 +92,7 @@ body {
   width: 100%;
   min-height: 2.65rem;
   padding: 0.5rem 0.85rem;
-  border-radius: 0.625rem;
+  border-radius: 0.75rem;
   background-color: var(--sg-surface);
   border: 1px solid var(--sg-border-strong);
   color: var(--sg-text);
@@ -112,12 +112,13 @@ body {
   justify-content: center;
   gap: 0.5rem;
   min-height: 2.75rem;
-  padding: 0.55rem 1.15rem;
-  border-radius: 0.625rem;
-  background-color: var(--sg-brand);
+  padding: 0.55rem 1.2rem;
+  border-radius: 0.75rem;
+  background: linear-gradient(135deg, #2563eb 0%, #0ea5e9 100%);
   color: #ffffff;
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.925rem;
+  box-shadow: 0 6px 16px -4px rgba(37, 99, 235, 0.45);
   border: none;
   cursor: pointer;
   transition: filter 150ms ease, transform 100ms ease;
