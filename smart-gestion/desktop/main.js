@@ -61,10 +61,33 @@ function readConfiguredServerUrl() {
   return '';
 }
 
-function startLocalUiServer(distDir) {
+function startLocalUiServer(distDir, backendUrl) {
+  const target = new URL(backendUrl || 'http://127.0.0.1:8000');
   return new Promise((resolve) => {
     const server = http.createServer((req, res) => {
       const cleanUrl = (req.url || '/').split('?')[0];
+      if (cleanUrl.startsWith('/api/')) {
+        const proxyReq = http.request(
+          {
+            hostname: target.hostname,
+            port: target.port || (target.protocol === 'https:' ? 443 : 80),
+            path: req.url,
+            method: req.method,
+            headers: { ...req.headers, host: target.host },
+          },
+          (proxyRes) => {
+            res.writeHead(proxyRes.statusCode || 502, proxyRes.headers);
+            proxyRes.pipe(res);
+          }
+        );
+        proxyReq.on('error', () => {
+          res.writeHead(503, { 'Content-Type': 'application/json' });
+          res.end(JSON.stringify({ detail: 'Central server unreachable' }));
+        });
+        req.pipe(proxyReq);
+        return;
+      }
+
       let filePath = path.join(distDir, cleanUrl === '/' ? 'index.html' : cleanUrl);
       if (!fs.existsSync(filePath) || fs.statSync(filePath).isDirectory()) {
         filePath = path.join(distDir, 'index.html');
@@ -94,7 +117,8 @@ app.whenReady().then(async () => {
   }
 
   const iconCandidate = path.join(__dirname, 'icon.png');
-  const { server, port } = await startLocalUiServer(distDir);
+  const configuredUrl = readConfiguredServerUrl();
+  const { server, port } = await startLocalUiServer(distDir, configuredUrl);
   const win = new BrowserWindow({
     width: 1280,
     height: 820,
@@ -109,7 +133,6 @@ app.whenReady().then(async () => {
     },
   });
 
-  const configuredUrl = readConfiguredServerUrl();
   if (configuredUrl) {
     win.webContents.on('did-finish-load', () => {
       const safe = JSON.stringify(configuredUrl);
