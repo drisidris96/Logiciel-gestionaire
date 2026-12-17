@@ -14,7 +14,6 @@ import { AccountingPage } from './pages/AccountingPage';
 import { BackupsPage } from './pages/BackupsPage';
 import { BarcodesPage } from './pages/BarcodesPage';
 import { CustomersPage } from './pages/CustomersPage';
-import { DashboardPage } from './pages/DashboardPage';
 import { FirstRunSetupPage } from './pages/FirstRunSetupPage';
 import { ItemsPage } from './pages/ItemsPage';
 import { LoginPage } from './pages/LoginPage';
@@ -48,7 +47,7 @@ export const App: React.FC = () => {
   const [orgSettings, setOrgSettings] = useState<OrganizationSettings | null>(null);
   const [bootstrapping, setBootstrapping] = useState<boolean>(true);
   const [needsSetup, setNeedsSetup] = useState<boolean>(false);
-  const [activeNav, setActiveNav] = useState<NavKey>('dashboard');
+  const [activeNav, setActiveNav] = useState<NavKey>('pos');
   const [focusedBarcodeItemId, setFocusedBarcodeItemId] = useState<string | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState<boolean>(false);
   const [isOfflineCached, setIsOfflineCached] = useState<boolean>(false);
@@ -129,7 +128,7 @@ export const App: React.FC = () => {
     async (loggedInUser: UserProfile) => {
       setUser(loggedInUser);
       setLanguage(loggedInUser.preferred_language);
-      setActiveNav('dashboard');
+      setActiveNav('pos');
       await loadAuthenticatedContext();
     },
     [loadAuthenticatedContext, setLanguage]
@@ -147,7 +146,7 @@ export const App: React.FC = () => {
     setStoredToken(null);
     setUser(null);
     setOrgSettings(null);
-    setActiveNav('dashboard');
+    setActiveNav('pos');
   }, []);
 
   if (bootstrapping) {
@@ -207,13 +206,7 @@ export const App: React.FC = () => {
         />
 
         <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-x-hidden">
-          {activeNav === 'dashboard' ? (
-            <DashboardPage
-              key={user.active_organization_id}
-              orgSettings={orgSettings}
-              onCacheStatusChange={setIsOfflineCached}
-            />
-          ) : activeNav === 'items' ? (
+          {activeNav === 'items' ? (
             <ItemsPage
               key={user.active_organization_id}
               user={user}
@@ -271,10 +264,20 @@ export const App: React.FC = () => {
           ) : (
             <ModulePreviewPage
               moduleKey={activeNav}
-              onBackToDashboard={() => setActiveNav('dashboard')}
+              onBackToDashboard={() => setActiveNav('pos')}
             />
           )}
         </main>
+        <footer
+          className="px-6 py-2.5 text-center text-xs"
+          style={{
+            borderTop: '1px solid var(--sg-border)',
+            color: 'var(--sg-text-muted)',
+          }}
+          dir="ltr"
+        >
+          benmazouza boubaker esseddik (driss) Tous droits réservés 2027
+        </footer>
       </div>
     </div>
   );

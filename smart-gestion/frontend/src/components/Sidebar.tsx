@@ -1,6 +1,5 @@
 import React from 'react';
 import {
-  LayoutDashboard,
   ShoppingCart,
   Package,
   Barcode,
@@ -39,7 +38,6 @@ interface NavEntry {
 }
 
 const CORE_ITEMS: NavEntry[] = [
-  { key: 'dashboard', icon: LayoutDashboard, permissionGate: 'dashboard.view' },
   { key: 'pos', icon: ShoppingCart, moduleGate: 'pos', permissionGate: 'pos.operate' },
   { key: 'items', icon: Package, moduleGate: 'items', permissionGate: 'items.view' },
   { key: 'barcodes', icon: Barcode, moduleGate: 'barcodes', permissionGate: 'barcodes.manage' },
@@ -170,12 +168,11 @@ export const Sidebar: React.FC<SidebarProps> = ({
               style={{ borderColor: 'var(--sg-border)' }}
             />
           ) : (
-            <div
-              className="w-10 h-10 rounded-xl flex items-center justify-center font-extrabold text-white text-base shrink-0"
-              style={{ backgroundColor: 'var(--sg-brand)' }}
-            >
-              SG
-            </div>
+            <img
+              src="/favicon.svg"
+              alt="SMART GESTION"
+              className="w-10 h-10 rounded-xl object-cover shrink-0"
+            />
           )}
           <div className="min-w-0">
             <div className="font-extrabold text-sm tracking-tight truncate">
@@ -209,14 +206,19 @@ export const Sidebar: React.FC<SidebarProps> = ({
       </nav>
 
       <div
-        className="px-4 py-3 text-xs flex items-center justify-between"
+        className="px-4 py-3 text-xs space-y-1.5"
         style={{
           borderTop: '1px solid var(--sg-border)',
           color: 'var(--sg-text-muted)',
         }}
       >
-        <span>{t('app.currencyCode')} ({t('app.currencySymbol')})</span>
-        <span className="sg-num">v1.0.0</span>
+        <div className="flex items-center justify-between">
+          <span>{t('app.currencyCode')} ({t('app.currencySymbol')})</span>
+          <span className="sg-num">v1.0.0</span>
+        </div>
+        <div className="text-[10px] leading-tight opacity-80" dir="ltr">
+          benmazouza boubaker esseddik (driss) Tous droits réservés 2027
+        </div>
       </div>
     </div>
   );

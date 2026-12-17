@@ -19,11 +19,13 @@
 AppId={{3A9C1D2E-5F4B-4A8C-9E12-1B2C3D4E5F6A}
 AppName=SMART GESTION Legacy Client ({#ARCH})
 AppVersion=1.0.0
-AppPublisher=SMART GESTION
+AppPublisher=benmazouza boubaker esseddik (driss)
 DefaultDirName={autopf}\SMART GESTION Client
 DefaultGroupName=SMART GESTION Client
 OutputDir=..\..\..\release\installers
 OutputBaseFilename={#OutName}
+SetupIconFile=icon.ico
+VersionInfoCopyright=benmazouza boubaker esseddik (driss) Tous droits réservés 2027
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern

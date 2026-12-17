@@ -42,7 +42,7 @@ class Organization(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     timezone: Mapped[str] = mapped_column(String(64), default="Africa/Algiers", nullable=False)
     date_format: Mapped[str] = mapped_column(String(32), default="DD/MM/YYYY", nullable=False)
     number_format: Mapped[str] = mapped_column(String(32), default="1 234,56", nullable=False)
-    brand_color: Mapped[str] = mapped_column(String(24), default="#0f766e", nullable=False)
+    brand_color: Mapped[str] = mapped_column(String(24), default="#2563eb", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
     branches: Mapped[list["Branch"]] = relationship(back_populates="organization")

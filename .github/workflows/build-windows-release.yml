@@ -89,10 +89,10 @@ jobs:
         working-directory: smart-gestion
         run: |
           New-Item -ItemType Directory -Force -Path build_modern\app | Out-Null
-          Copy-Item desktop\package.json, desktop\main.js build_modern\app\
+          Copy-Item desktop\package.json, desktop\main.js, desktop\icon.png build_modern\app\
           Copy-Item -Recurse frontend\dist build_modern\app\dist
           npx --yes @electron/packager@18.3.6 build_modern\app "SMART-GESTION-Modern-x64" `
-            --platform=win32 --arch=x64 --electron-version=35.2.0 --asar --out=build_modern\pkg --overwrite
+            --platform=win32 --arch=x64 --electron-version=35.2.0 --icon=desktop\icon.ico --asar --out=build_modern\pkg --overwrite
           Copy-Item release\windows\smart-gestion-client.ini, docs\INSTALLATION_GUIDE_AR.md, docs\NETWORK_CONFIGURATION_GUIDE.md "build_modern\pkg\SMART-GESTION-Modern-x64-win32-x64\"
           Compress-Archive -Path "build_modern\pkg\SMART-GESTION-Modern-x64-win32-x64\*" -DestinationPath release\out\SMART-GESTION-Modern-x64.zip -Force
 
@@ -100,17 +100,17 @@ jobs:
         working-directory: smart-gestion
         run: |
           New-Item -ItemType Directory -Force -Path build_legacy\app | Out-Null
-          Copy-Item desktop\package.json, desktop\main.js build_legacy\app\
+          Copy-Item desktop\package.json, desktop\main.js, desktop\icon.png build_legacy\app\
           Copy-Item -Recurse frontend\dist build_legacy\app\dist
           node desktop\scripts\downlevel-legacy-css.mjs build_legacy\app\dist\assets
 
           npx --yes @electron/packager@18.3.6 build_legacy\app "SMART-GESTION-Legacy-x64" `
-            --platform=win32 --arch=x64 --electron-version=22.3.27 --asar --out=build_legacy\pkg --overwrite
+            --platform=win32 --arch=x64 --electron-version=22.3.27 --icon=desktop\icon.ico --asar --out=build_legacy\pkg --overwrite
           Copy-Item release\windows\smart-gestion-client.ini, docs\INSTALLATION_GUIDE_AR.md, docs\NETWORK_CONFIGURATION_GUIDE.md "build_legacy\pkg\SMART-GESTION-Legacy-x64-win32-x64\"
           Compress-Archive -Path "build_legacy\pkg\SMART-GESTION-Legacy-x64-win32-x64\*" -DestinationPath release\out\SMART-GESTION-Legacy-x64.zip -Force
 
           npx --yes @electron/packager@18.3.6 build_legacy\app "SMART-GESTION-Legacy-x86" `
-            --platform=win32 --arch=ia32 --electron-version=22.3.27 --asar --out=build_legacy\pkg --overwrite
+            --platform=win32 --arch=ia32 --electron-version=22.3.27 --icon=desktop\icon.ico --asar --out=build_legacy\pkg --overwrite
           Copy-Item release\windows\smart-gestion-client.ini, docs\INSTALLATION_GUIDE_AR.md, docs\NETWORK_CONFIGURATION_GUIDE.md "build_legacy\pkg\SMART-GESTION-Legacy-x86-win32-ia32\"
           Compress-Archive -Path "build_legacy\pkg\SMART-GESTION-Legacy-x86-win32-ia32\*" -DestinationPath release\out\SMART-GESTION-Legacy-x86.zip -Force
 
@@ -130,6 +130,7 @@ jobs:
         working-directory: smart-gestion
         run: |
           iscc deploy\windows\installer\SmartGestion-Complete-x64.iss
+          iscc deploy\windows\installer\SmartGestion-Modern-Client.iss
           iscc /DARCH=x64 deploy\windows\installer\SmartGestion-Legacy-Client.iss
           iscc /DARCH=x86 deploy\windows\installer\SmartGestion-Legacy-Client.iss
           Get-FileHash release\installers\*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-File -FilePath release\installers\SHA256SUMS.txt -Encoding utf8
@@ -184,6 +185,7 @@ jobs:
           prerelease: true
           files: |
             smart-gestion/release/installers/SMART-GESTION-Complete-Installer-x64.exe
+            smart-gestion/release/installers/SMART-GESTION-Modern-Client-Installer-x64.exe
             smart-gestion/release/installers/SMART-GESTION-Legacy-Client-Installer-x64.exe
             smart-gestion/release/installers/SMART-GESTION-Legacy-Client-Installer-x86.exe
             smart-gestion/release/installers/SHA256SUMS.txt

@@ -217,7 +217,7 @@ def seed_database(db: Session) -> Organization:
         timezone="Africa/Algiers",
         date_format="DD/MM/YYYY",
         number_format="1 234,56",
-        brand_color="#0f766e",
+        brand_color="#2563eb",
     )
     db.add(org)
     db.flush()

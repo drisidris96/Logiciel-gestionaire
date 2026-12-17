@@ -126,7 +126,7 @@ def _draw_band(
     font_reg: str,
     accent: colors.Color | None = None,
 ) -> float:
-    pdf.setFillColor(accent or colors.HexColor("#0f766e"))
+    pdf.setFillColor(accent or colors.HexColor("#2563eb"))
     pdf.rect(0, page_h - 26 * mm, page_w, 26 * mm, stroke=0, fill=1)
     pdf.setFillColorRGB(1, 1, 1)
     pdf.setFont(font_bold, 14)

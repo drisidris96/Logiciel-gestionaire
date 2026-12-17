@@ -45,7 +45,7 @@ DEFAULT_TEMPLATES: list[dict[str, object]] = [
     {
         "template_key": "invoice",
         "paper_size": "a4",
-        "accent_color": "#0f766e",
+        "accent_color": "#2563eb",
         "show_logo": True,
         "show_tax_id": True,
         "show_qr_code": False,
@@ -59,7 +59,7 @@ DEFAULT_TEMPLATES: list[dict[str, object]] = [
     {
         "template_key": "receipt",
         "paper_size": "80mm",
-        "accent_color": "#0f766e",
+        "accent_color": "#2563eb",
         "show_logo": True,
         "show_tax_id": False,
         "show_qr_code": False,
@@ -73,7 +73,7 @@ DEFAULT_TEMPLATES: list[dict[str, object]] = [
     {
         "template_key": "travel_voucher",
         "paper_size": "a4",
-        "accent_color": "#0f766e",
+        "accent_color": "#2563eb",
         "show_logo": True,
         "show_tax_id": True,
         "show_qr_code": True,

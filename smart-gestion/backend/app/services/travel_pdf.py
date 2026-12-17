@@ -100,11 +100,11 @@ def render_travel_voucher_pdf(
     is_rtl = language == "ar"
     lbl = LABELS.get(language, LABELS["ar"])
 
-    accent_hex = (template.accent_color if template else "#0f766e") or "#0f766e"
+    accent_hex = (template.accent_color if template else "#2563eb") or "#2563eb"
     try:
         accent = colors.HexColor(accent_hex)
     except Exception:
-        accent = colors.HexColor("#0f766e")
+        accent = colors.HexColor("#2563eb")
 
     title_text = lbl["default_title"]
     footer_text = ""

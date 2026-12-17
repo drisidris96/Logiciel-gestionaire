@@ -42,7 +42,7 @@ def template_footer(t: DocumentTemplateConfig | None, language: str) -> str:
     return {"ar": t.footer_ar, "fr": t.footer_fr}.get(language, t.footer_en) or ""
 
 
-def template_accent(t: DocumentTemplateConfig | None, default: str = "#0f766e") -> colors.Color:
+def template_accent(t: DocumentTemplateConfig | None, default: str = "#2563eb") -> colors.Color:
     """Parse the template accent colour, falling back to the brand default."""
     try:
         return colors.HexColor((t.accent_color if t else default) or default)

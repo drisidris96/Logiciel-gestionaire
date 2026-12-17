@@ -40,6 +40,7 @@ const MIME = {
   '.css': 'text/css; charset=utf-8',
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
+  '.ico': 'image/x-icon',
   '.json': 'application/json; charset=utf-8',
   '.webmanifest': 'application/manifest+json; charset=utf-8',
   '.woff2': 'font/woff2',
@@ -92,6 +93,7 @@ app.whenReady().then(async () => {
     return;
   }
 
+  const iconCandidate = path.join(__dirname, 'icon.png');
   const { server, port } = await startLocalUiServer(distDir);
   const win = new BrowserWindow({
     width: 1280,
@@ -99,6 +101,7 @@ app.whenReady().then(async () => {
     minWidth: 960,
     minHeight: 640,
     title: 'SMART GESTION v1.0.0',
+    icon: fs.existsSync(iconCandidate) ? iconCandidate : undefined,
     autoHideMenuBar: true,
     webPreferences: {
       contextIsolation: true,

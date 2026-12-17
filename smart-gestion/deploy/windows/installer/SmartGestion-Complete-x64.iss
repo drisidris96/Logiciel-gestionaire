@@ -24,9 +24,11 @@ PrivilegesRequired=admin
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 MinVersion=10.0.17763
+SetupIconFile=icon.ico
 UninstallDisplayIcon={app}\client\{#MyAppExeName}
 VersionInfoVersion=1.0.0.0
-VersionInfoCompany=SMART GESTION
+VersionInfoCompany=benmazouza boubaker esseddik (driss)
+VersionInfoCopyright=benmazouza boubaker esseddik (driss) Tous droits réservés 2027
 VersionInfoDescription=SMART GESTION Complete All-in-One Installer (Server + Client + PostgreSQL 16)
 
 [Languages]

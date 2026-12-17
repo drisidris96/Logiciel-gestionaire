@@ -94,5 +94,5 @@ class CreateOrganizationRequest(BaseModel):
     email: str | None = None
     address: str | None = None
     default_language: Literal["ar", "fr", "en"] = "ar"
-    brand_color: str = Field(default="#0f766e", pattern=r"^#[0-9a-fA-F]{6}$")
+    brand_color: str = Field(default="#2563eb", pattern=r"^#[0-9a-fA-F]{6}$")
     business_activity_id: str | None = None

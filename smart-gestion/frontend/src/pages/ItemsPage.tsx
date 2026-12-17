@@ -1772,26 +1772,7 @@ export const ItemsPage: React.FC<ItemsPageProps> = ({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold mb-1">
-                      {t('itemsPage.modal.category')}
-                    </label>
-                    <select
-                      id="item-form-category"
-                      value={formCategoryId}
-                      onChange={(e) => setFormCategoryId(e.target.value)}
-                      className="sg-input w-full"
-                    >
-                      <option value="">{t('itemsPage.modal.noCategory')}</option>
-                      {categories.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {pickLocalized(c)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div>
                     <label className="block text-xs font-bold mb-1">
                       {t('itemsPage.modal.unit')}

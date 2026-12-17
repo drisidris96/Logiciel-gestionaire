@@ -6,9 +6,9 @@
 }
 
 :root {
-  --sg-brand: #0f766e;
-  --sg-brand-hover: #115e59;
-  --sg-brand-soft: rgba(15, 118, 110, 0.12);
+  --sg-brand: #2563eb;
+  --sg-brand-hover: #1d4ed8;
+  --sg-brand-soft: rgba(37, 99, 235, 0.12);
   --sg-bg: #f4f6f8;
   --sg-surface: #ffffff;
   --sg-surface-muted: #f8fafc;
@@ -36,7 +36,7 @@
   --sg-text: #f1f5f9;
   --sg-text-secondary: #cbd5e1;
   --sg-text-muted: #94a3b8;
-  --sg-brand-soft: rgba(20, 184, 166, 0.18);
+  --sg-brand-soft: rgba(37, 99, 235, 0.22);
   --sg-success: #22c55e;
   --sg-success-soft: rgba(34, 197, 94, 0.16);
   --sg-warning: #f59e0b;

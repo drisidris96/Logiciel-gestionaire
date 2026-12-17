@@ -114,7 +114,7 @@ class PaginatedTravelFilesResponse(BaseModel):
 class DocumentTemplateConfig(BaseModel):
     template_key: DocumentTemplateKindLiteral
     paper_size: PaperSizeLiteral = "a4"
-    accent_color: str = Field(default="#0f766e", max_length=16)
+    accent_color: str = Field(default="#2563eb", max_length=16)
     show_logo: bool = True
     show_tax_id: bool = True
     show_qr_code: bool = False

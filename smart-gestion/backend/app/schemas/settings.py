@@ -56,5 +56,5 @@ class UpdateOrganizationSettingsRequest(BaseModel):
     timezone: str = "Africa/Algiers"
     date_format: str = "DD/MM/YYYY"
     number_format: str = "1 234,56"
-    brand_color: str = Field(default="#0f766e", pattern=r"^#[0-9a-fA-F]{6}$")
+    brand_color: str = Field(default="#2563eb", pattern=r"^#[0-9a-fA-F]{6}$")
     modules: list[ModuleToggleItem]

@@ -708,7 +708,7 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({ orgSettings }) => 
                   {t('customersPage.archived')}
                 </label>
               )}
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex flex-wrap justify-end gap-2 pt-2">
                 <button
                   id="customer-form-cancel"
                   type="button"
@@ -716,6 +716,22 @@ export const CustomersPage: React.FC<CustomersPageProps> = ({ orgSettings }) => 
                   className="sg-btn-secondary"
                 >
                   {t('customersPage.cancelBtn')}
+                </button>
+                <button
+                  id="customer-form-print"
+                  type="button"
+                  disabled={!fullName.trim()}
+                  onClick={() => {
+                    const w = window.open('', '_blank', 'width=520,height=640');
+                    if (!w) return;
+                    const esc = (s: string) =>
+                      s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                    w.document.write(`<!doctype html><html dir="rtl" lang="ar"><head><meta charset="utf-8"/><title>SMART GESTION — ${esc(fullName)}</title><style>body{font-family:Segoe UI,Tahoma,sans-serif;padding:24px;color:#0f172a}h2{color:#2563eb;margin:0 0 12px}table{width:100%;border-collapse:collapse}td{padding:8px 10px;border-bottom:1px solid #e2e8f0}td.k{font-weight:700;width:38%;color:#475569}.ft{margin-top:20px;font-size:11px;color:#64748b;text-align:center;direction:ltr}</style></head><body><h2>SMART GESTION — بطاقة زبون</h2><table><tr><td class="k">الاسم الكامل</td><td>${esc(fullName)}</td></tr><tr><td class="k">الهاتف</td><td>${esc(phone || '-')}</td></tr><tr><td class="k">البريد الإلكتروني</td><td>${esc(email || '-')}</td></tr><tr><td class="k">رقم التعريف الوطني</td><td>${esc(nationalId || '-')}</td></tr><tr><td class="k">العنوان</td><td>${esc(address || '-')}</td></tr><tr><td class="k">سقف الدين</td><td>${esc(creditLimit || '0')}</td></tr><tr><td class="k">ملاحظات</td><td>${esc(notes || '-')}</td></tr></table><div class="ft">benmazouza boubaker esseddik (driss) Tous droits réservés 2027</div><script>window.onload=function(){window.print();}</script></body></html>`);
+                    w.document.close();
+                  }}
+                  className="sg-btn-secondary"
+                >
+                  طباعة (اختياري)
                 </button>
                 <button
                   id="customer-form-submit"
