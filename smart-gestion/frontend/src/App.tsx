@@ -67,7 +67,9 @@ export const App: React.FC = () => {
 
   useEffect(() => {
     if (orgSettings?.brand_color) {
-      document.documentElement.style.setProperty('--sg-brand', orgSettings.brand_color);
+      const resolved =
+        orgSettings.brand_color.toLowerCase() === '#0f766e' ? '#2563eb' : orgSettings.brand_color;
+      document.documentElement.style.setProperty('--sg-brand', resolved);
     }
   }, [orgSettings?.brand_color]);
 

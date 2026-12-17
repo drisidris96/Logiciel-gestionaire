@@ -143,19 +143,22 @@ body {
   justify-content: center;
   gap: 0.45rem;
   min-height: 2.6rem;
-  padding: 0.45rem 0.95rem;
-  border-radius: 0.625rem;
+  padding: 0.45rem 1rem;
+  border-radius: 0.75rem;
   background-color: var(--sg-surface);
   color: var(--sg-text);
   border: 1px solid var(--sg-border-strong);
-  font-weight: 600;
+  font-weight: 700;
   font-size: 0.875rem;
+  box-shadow: 0 2px 6px rgba(15, 36, 84, 0.04);
   cursor: pointer;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, box-shadow 150ms ease, transform 100ms ease;
 }
 
 .sg-btn-secondary:hover {
   background-color: var(--sg-surface-muted);
+  border-color: var(--sg-brand);
+  box-shadow: 0 4px 12px -2px rgba(37, 99, 235, 0.14);
 }
 
 .sg-num {
@@ -169,8 +172,71 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.35rem;
-  padding: 0.2rem 0.65rem;
+  padding: 0.25rem 0.75rem;
   border-radius: 9999px;
   font-size: 0.78rem;
-  font-weight: 600;
+  font-weight: 700;
+}
+
+/* Modern internal tables & headings across all pages */
+main h1 {
+  letter-spacing: -0.02em;
+  color: var(--sg-text);
+}
+
+main table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+main table thead tr {
+  background-color: var(--sg-surface-muted);
+}
+
+main table thead th {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #1e3a8a;
+  border-bottom: 2px solid var(--sg-border);
+}
+
+[data-theme="dark"] main table thead th {
+  color: #93c5fd;
+}
+
+main table tbody tr {
+  transition: background-color 120ms ease;
+}
+
+main table tbody tr:hover {
+  background-color: rgba(37, 99, 235, 0.04);
+}
+
+/* Vibrant gradient KPI cards matching modern dashboard aesthetic */
+.sg-kpi-blue {
+  background: linear-gradient(135deg, #2563eb 0%, #0284c7 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 10px 24px -6px rgba(37, 99, 235, 0.45);
+}
+
+.sg-kpi-green {
+  background: linear-gradient(135deg, #16a34a 0%, #10b981 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 10px 24px -6px rgba(22, 163, 74, 0.4);
+}
+
+.sg-kpi-orange {
+  background: linear-gradient(135deg, #f59e0b 0%, #ea580c 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 10px 24px -6px rgba(234, 88, 12, 0.4);
+}
+
+.sg-kpi-purple {
+  background: linear-gradient(135deg, #7c3aed 0%, #9333ea 100%);
+  color: #ffffff;
+  border: none;
+  box-shadow: 0 10px 24px -6px rgba(124, 58, 237, 0.4);
 }
