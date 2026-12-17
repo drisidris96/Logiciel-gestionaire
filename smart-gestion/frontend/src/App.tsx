@@ -152,10 +152,30 @@ export const App: React.FC = () => {
   if (bootstrapping) {
     return (
       <div
-        className="min-h-screen flex items-center justify-center text-sm font-bold"
-        style={{ backgroundColor: 'var(--sg-bg)', color: 'var(--sg-text-secondary)' }}
+        className="min-h-screen flex flex-col items-center justify-center p-6"
+        style={{
+          background: 'linear-gradient(135deg, #1e3a8a 0%, #2563eb 55%, #1d4ed8 100%)',
+          color: '#ffffff',
+        }}
       >
-        {t('app.name')}...
+        <div className="flex flex-col items-center text-center space-y-5 max-w-md w-full">
+          <img
+            src="/favicon.svg"
+            alt="SMART GESTION"
+            className="w-24 h-24 rounded-3xl shadow-2xl border-2 border-white/25"
+          />
+          <div>
+            <h1 className="text-3xl font-black tracking-tight">{t('app.name')}</h1>
+            <p className="text-sm text-blue-100 mt-1">{t('app.subtitle')}</p>
+          </div>
+          <div className="w-48 h-1.5 rounded-full bg-white/20 overflow-hidden">
+            <div className="h-full w-2/3 bg-white rounded-full animate-pulse" />
+          </div>
+          <div className="pt-4 text-xs font-bold tracking-wide text-blue-100/90 leading-relaxed" dir="ltr">
+            <div>DEVELOPED BY BENMAZOUZA BOUBAKER ESSEDDIK (DRISS)</div>
+            <div>MASCARA-29</div>
+          </div>
+        </div>
       </div>
     );
   }

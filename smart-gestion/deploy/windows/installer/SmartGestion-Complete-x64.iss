@@ -79,6 +79,34 @@ Filename: "{app}\server\nssm.exe"; Parameters: "stop SMART_GESTION_Server"; Flag
 Filename: "{app}\server\nssm.exe"; Parameters: "remove SMART_GESTION_Server confirm"; Flags: runhidden waituntilterminated
 
 [Code]
+var
+  SerialPage: TInputQueryWizardPage;
+
+procedure InitializeWizard;
+begin
+  SerialPage := CreateInputQueryPage(
+    wpWelcome,
+    'SMART GESTION — Serial / License',
+    'Enter your SMART GESTION serial key (or .sglic license)',
+    'Please enter the serial key provided by SMART GESTION to activate this installation, then click Next.'
+  );
+  SerialPage.Add('Serial / License Key:', False);
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+var
+  SerialVal: String;
+begin
+  if CurStep = ssPostInstall then
+  begin
+    SerialVal := Trim(SerialPage.Values[0]);
+    if SerialVal <> '' then
+    begin
+      SaveStringToFile(ExpandConstant('{app}\server\license_serial.txt'), SerialVal, False);
+    end;
+  end;
+end;
+
 function Pg16Installed: Boolean;
 begin
   Result := FileExists('C:\Program Files\PostgreSQL\16\bin\psql.exe') or

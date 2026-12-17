@@ -230,13 +230,19 @@ export const LoginPage: React.FC<LoginPageProps> = ({
         </div>
       </main>
 
-      {/* Footer Regional Summary */}
+      {/* Footer Regional Summary & Developer Credit */}
       <footer
-        className="max-w-5xl w-full mx-auto text-center text-xs"
+        className="max-w-5xl w-full mx-auto text-center text-xs space-y-1.5"
         style={{ color: 'var(--sg-text-muted)' }}
       >
-        {t('app.subtitle')} — {t('app.currencyCode')} ({t('app.currencySymbol')}) •{' '}
-        {t('app.timezoneLabel')}
+        <div>
+          {t('app.subtitle')} — {t('app.currencyCode')} ({t('app.currencySymbol')}) •{' '}
+          {t('app.timezoneLabel')}
+        </div>
+        <div className="font-bold tracking-wide" style={{ color: 'var(--sg-brand)' }} dir="ltr">
+          <div>DEVELOPED BY BENMAZOUZA BOUBAKER ESSEDDIK (DRISS)</div>
+          <div>MASCARA-29</div>
+        </div>
       </footer>
     </div>
   );
