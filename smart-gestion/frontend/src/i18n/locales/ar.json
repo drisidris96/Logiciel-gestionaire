@@ -645,7 +645,14 @@
     "service": "خدمة",
     "loading": "جارٍ التحميل...",
     "notFound": "لم يتم العثور على منتج",
-    "added": "أُضيف إلى السلة"
+    "added": "أُضيف إلى السلة",
+    "btnDiscount": "تخفيض",
+    "btnReturn": "إرجاع",
+    "btnAddProduct": "إضافة منتوج",
+    "btnRemoveItem": "حذف منتوج",
+    "btnClearAll": "حذف الجميع",
+    "btnPrintInvoice": "طباعة الفاتورة",
+    "btnExit": "خروج من البرنامج"
   },
   "cashPage": {
     "title": "الصندوق",

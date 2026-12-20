@@ -645,7 +645,14 @@
     "service": "Service",
     "loading": "Loading...",
     "notFound": "Item not found",
-    "added": "Added to cart"
+    "added": "Added to cart",
+    "btnDiscount": "Discount",
+    "btnReturn": "Return",
+    "btnAddProduct": "Add Product",
+    "btnRemoveItem": "Remove Item",
+    "btnClearAll": "Clear All",
+    "btnPrintInvoice": "Print Invoice",
+    "btnExit": "Exit App"
   },
   "cashPage": {
     "title": "Cash Register",

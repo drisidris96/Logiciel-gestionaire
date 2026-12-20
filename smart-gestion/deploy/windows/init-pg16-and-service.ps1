@@ -93,6 +93,34 @@ $serverExe = Join-Path $serverDir "SmartGestionServer.exe"
 & $nssm set SMART_GESTION_Server AppEnvironmentExtra "DATABASE_URL=$dbUrl" "ENVIRONMENT=production" | Out-Null
 & $nssm set SMART_GESTION_Server Start SERVICE_AUTO_START | Out-Null
 & $nssm set SMART_GESTION_Server AppRestartDelay 5000 | Out-Null
+sc.exe config SMART_GESTION_Server depend= postgresql-x64-16 2>$null | Out-Null
 & $nssm start SMART_GESTION_Server | Out-Null
+
+# Write client smart-gestion-client.ini (UTF-8 without BOM)
+$clientDir = Join-Path $AppDir "client"
+if (-not (Test-Path $clientDir)) {
+    New-Item -ItemType Directory -Force -Path $clientDir | Out-Null
+}
+$clientIni = Join-Path $clientDir "smart-gestion-client.ini"
+$iniContent = "[client]`nserver_url=http://127.0.0.1:8000`n"
+[System.IO.File]::WriteAllText($clientIni, $iniContent, [System.Text.UTF8Encoding]::new($false))
+
+# Clean stale Electron Local Storage folders so app connects immediately & shows First-Run Setup cleanly
+$electronUserDataPatterns = @(
+    (Join-Path $env:APPDATA "SMART-GESTION*"),
+    (Join-Path $env:APPDATA "SMART GESTION*"),
+    (Join-Path $env:APPDATA "smart-gestion*"),
+    "C:\Users\*\AppData\Roaming\SMART-GESTION*",
+    "C:\Users\*\AppData\Roaming\SMART GESTION*",
+    "C:\Users\*\AppData\Roaming\smart-gestion*"
+)
+foreach ($pattern in $electronUserDataPatterns) {
+    Get-ChildItem -Path $pattern -Directory -ErrorAction SilentlyContinue | ForEach-Object {
+        $lsDir = Join-Path $_.FullName "Local Storage"
+        if (Test-Path $lsDir) {
+            Remove-Item -Path $lsDir -Recurse -Force -ErrorAction SilentlyContinue
+        }
+    }
+}
 
 exit 0

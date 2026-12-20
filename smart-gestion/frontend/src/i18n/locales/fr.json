@@ -645,7 +645,14 @@
     "service": "Service",
     "loading": "Chargement...",
     "notFound": "Article introuvable",
-    "added": "Ajouté au panier"
+    "added": "Ajouté au panier",
+    "btnDiscount": "Remise",
+    "btnReturn": "Retour",
+    "btnAddProduct": "Ajouter produit",
+    "btnRemoveItem": "Supprimer article",
+    "btnClearAll": "Tout effacer",
+    "btnPrintInvoice": "Imprimer facture",
+    "btnExit": "Quitter"
   },
   "cashPage": {
     "title": "Caisse",

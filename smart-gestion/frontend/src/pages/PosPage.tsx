@@ -1,5 +1,23 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
-import { CheckCircle2, FileDown, Minus, Plus, Printer, RefreshCw, ScanLine, Search, Trash2, WifiOff } from 'lucide-react';
+import {
+  CheckCircle2,
+  FileDown,
+  LogOut,
+  Minus,
+  Package,
+  Percent,
+  Plus,
+  PlusCircle,
+  Printer,
+  RefreshCw,
+  RotateCcw,
+  ScanLine,
+  Search,
+  ShoppingCart,
+  Trash2,
+  WifiOff,
+  XCircle,
+} from 'lucide-react';
 import { useI18n } from '../i18n';
 import { fetchItems, lookupBarcodeApi } from '../lib/api';
 import { formatDzd } from '../lib/format';
@@ -23,12 +41,13 @@ interface PosPageProps {
   user: UserProfile;
   orgSettings: OrganizationSettings | null;
   onNavigate: (k: NavKey) => void;
+  onLogout?: () => void;
 }
 
 const METHODS: PaymentMethod[] = ['cash', 'card', 'ccp', 'bank_transfer', 'check'];
 const FORMATS: ReceiptFormat[] = ['80mm', '58mm', 'a4'];
 
-export const PosPage: React.FC<PosPageProps> = ({ user, orgSettings, onNavigate }) => {
+export const PosPage: React.FC<PosPageProps> = ({ user, orgSettings, onNavigate, onLogout }) => {
   const { t, language, pickLocalized } = useI18n();
   const nf = orgSettings?.number_format || '1 234,56';
   const sym = orgSettings?.default_currency_symbol || 'دج';
@@ -240,8 +259,99 @@ export const PosPage: React.FC<PosPageProps> = ({ user, orgSettings, onNavigate 
         </div>
       </div>
 
+      {/* Modern Colorful 7-Button POS Action Toolbar */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5" id="pos-action-toolbar">
+        <button
+          id="pos-toolbar-discount"
+          type="button"
+          onClick={() => {
+            setTab('sell');
+            window.setTimeout(() => document.getElementById('pos-order-discount')?.focus(), 50);
+          }}
+          className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-white font-bold text-xs shadow-md hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+          style={{ background: 'linear-gradient(135deg, #f59e0b 0%, #d97706 100%)' }}
+        >
+          <Percent className="w-5 h-5" />
+          <span>{t('pos.btnDiscount')}</span>
+        </button>
+
+        <button
+          id="pos-toolbar-return"
+          type="button"
+          onClick={() => setTab('history')}
+          className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-white font-bold text-xs shadow-md hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+          style={{ background: 'linear-gradient(135deg, #7c3aed 0%, #5b21b6 100%)' }}
+        >
+          <RotateCcw className="w-5 h-5" />
+          <span>{t('pos.btnReturn')}</span>
+        </button>
+
+        <button
+          id="pos-toolbar-add-product"
+          type="button"
+          onClick={() => onNavigate('items')}
+          className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-white font-bold text-xs shadow-md hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+          style={{ background: 'linear-gradient(135deg, #16a34a 0%, #059669 100%)' }}
+        >
+          <PlusCircle className="w-5 h-5" />
+          <span>{t('pos.btnAddProduct')}</span>
+        </button>
+
+        <button
+          id="pos-toolbar-remove-item"
+          type="button"
+          disabled={cart.length === 0}
+          onClick={() => setCart((c) => c.slice(0, -1))}
+          className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-white font-bold text-xs shadow-md hover:brightness-110 active:scale-[0.98] disabled:opacity-45 transition cursor-pointer"
+          style={{ background: 'linear-gradient(135deg, #f43f5e 0%, #be123c 100%)' }}
+        >
+          <Trash2 className="w-5 h-5" />
+          <span>{t('pos.btnRemoveItem')}</span>
+        </button>
+
+        <button
+          id="pos-toolbar-clear-all"
+          type="button"
+          disabled={cart.length === 0}
+          onClick={resetSale}
+          className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-white font-bold text-xs shadow-md hover:brightness-110 active:scale-[0.98] disabled:opacity-45 transition cursor-pointer"
+          style={{ background: 'linear-gradient(135deg, #dc2626 0%, #991b1b 100%)' }}
+        >
+          <XCircle className="w-5 h-5" />
+          <span>{t('pos.btnClearAll')}</span>
+        </button>
+
+        <button
+          id="pos-toolbar-print"
+          type="button"
+          onClick={() => {
+            if (lastSale) {
+              void printSale(lastSale, '80mm', language).catch((e: Error) => setBanner({ type: 'err', text: e.message }));
+            } else {
+              window.print();
+            }
+          }}
+          className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-white font-bold text-xs shadow-md hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+          style={{ background: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)' }}
+        >
+          <Printer className="w-5 h-5" />
+          <span>{t('pos.btnPrintInvoice')}</span>
+        </button>
+
+        <button
+          id="pos-toolbar-exit"
+          type="button"
+          onClick={() => onLogout?.()}
+          className="flex flex-col items-center justify-center gap-1.5 py-3 px-2 rounded-2xl text-white font-bold text-xs shadow-md hover:brightness-110 active:scale-[0.98] transition cursor-pointer"
+          style={{ background: 'linear-gradient(135deg, #334155 0%, #0f172a 100%)' }}
+        >
+          <LogOut className="w-5 h-5" />
+          <span>{t('pos.btnExit')}</span>
+        </button>
+      </div>
+
       {banner && (
-        <div id="pos-banner" className={`sg-card p-3 text-sm ${banner.type === 'ok' ? 'text-emerald-700' : 'text-red-600'}`}>{banner.text}</div>
+        <div id="pos-banner" className={`sg-card p-3 text-sm font-semibold ${banner.type === 'ok' ? 'text-emerald-700' : 'text-red-600'}`}>{banner.text}</div>
       )}
 
       {boot && !sessionId && tab === 'sell' && (
@@ -263,8 +373,8 @@ export const PosPage: React.FC<PosPageProps> = ({ user, orgSettings, onNavigate 
       )}
 
       {tab === 'sell' && (
-        <div className="grid gap-4 lg:grid-cols-[1fr_420px]">
-          <div className="sg-card p-3 space-y-3">
+        <div className="grid gap-4 lg:grid-cols-[1fr_430px]">
+          <div className="sg-card p-4 space-y-3.5">
             <div className="relative">
               <Search size={16} className="pointer-events-none absolute top-1/2 -translate-y-1/2 start-3 opacity-50" />
               <input
@@ -281,21 +391,32 @@ export const PosPage: React.FC<PosPageProps> = ({ user, orgSettings, onNavigate 
                 }}
               />
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-2.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 2xl:grid-cols-3 gap-3">
               {results.map((it) => (
                 <button
                   key={it.id}
                   id={`pos-item-${it.sku}`}
                   onClick={() => addItem(it)}
-                  className="sg-card p-3 text-start hover:ring-2 hover:ring-teal-600 transition flex flex-col justify-between gap-1.5"
+                  className="sg-card sg-card-interactive p-3.5 text-start hover:ring-2 hover:ring-blue-600 transition flex flex-col justify-between gap-2 cursor-pointer"
                 >
-                  <div>
-                    <div className="text-sm font-semibold line-clamp-2">{pickLocalized(it)}</div>
-                    <div className="text-xs opacity-60 sg-num mt-0.5" dir="ltr">{it.sku}</div>
+                  <div className="flex items-start gap-2.5">
+                    <div
+                      className="w-9 h-9 rounded-xl flex items-center justify-center text-white shrink-0 shadow-sm"
+                      style={{ background: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)' }}
+                    >
+                      <Package className="w-4.5 h-4.5" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold line-clamp-2 leading-snug">{pickLocalized(it)}</div>
+                      <div className="text-[11px] opacity-60 sg-num mt-0.5" dir="ltr">{it.sku}</div>
+                    </div>
                   </div>
-                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-sm pt-1">
-                    <span className="sg-num font-bold whitespace-nowrap">{money(it.selling_price)}</span>
-                    <span className="sg-badge text-[11px] whitespace-nowrap">
+                  <div className="flex flex-wrap items-center justify-between gap-1.5 text-sm pt-1.5 border-t" style={{ borderColor: 'var(--sg-border)' }}>
+                    <span className="sg-num font-extrabold whitespace-nowrap" style={{ color: '#2563eb' }}>{money(it.selling_price)}</span>
+                    <span
+                      className="sg-badge text-[11px] whitespace-nowrap"
+                      style={{ backgroundColor: 'var(--sg-brand-soft)', color: '#1e40af' }}
+                    >
                       {it.track_inventory && it.item_type === 'physical' ? `${t('pos.stockPrefix')}: ${Number(it.stock_on_hand)}` : t('pos.service')}
                     </span>
                   </div>
@@ -304,41 +425,50 @@ export const PosPage: React.FC<PosPageProps> = ({ user, orgSettings, onNavigate 
             </div>
           </div>
 
-          <div className="sg-card p-3 space-y-3" id="pos-cart">
-            <div className="flex items-center justify-between">
-              <h2 className="font-semibold">{t('pos.cart')}</h2>
+          <div className="sg-card overflow-hidden flex flex-col" id="pos-cart">
+            <div
+              className="px-4 py-3 flex items-center justify-between text-white"
+              style={{ background: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)' }}
+            >
+              <h2 className="font-extrabold flex items-center gap-2 text-sm">
+                <ShoppingCart className="w-4.5 h-4.5" />
+                <span>{t('pos.cart')}</span>
+                <span className="px-2 py-0.5 rounded-full text-xs bg-white/20 sg-num">{cart.length}</span>
+              </h2>
               {cart.length > 0 && (
-                <button id="pos-clear" className="text-xs underline opacity-70" onClick={resetSale}>{t('pos.clear')}</button>
+                <button id="pos-clear" className="text-xs font-bold underline text-blue-100 hover:text-white cursor-pointer" onClick={resetSale}>{t('pos.clear')}</button>
               )}
             </div>
+
+            <div className="p-3.5 space-y-3">
             {cart.length === 0 ? (
-              <p className="text-sm opacity-60">{t('pos.emptyCart')}</p>
+              <p className="text-sm opacity-60 py-6 text-center">{t('pos.emptyCart')}</p>
             ) : (
-              <div className="space-y-2">
+              <div className="space-y-2 max-h-[340px] overflow-y-auto pe-1">
                 {cart.map((l) => (
-                  <div key={l.item.id} className="border rounded-lg p-2 text-sm space-y-1.5" style={{ borderColor: 'var(--sg-border, #e5e7eb)' }}>
+                  <div key={l.item.id} className="border rounded-xl p-2.5 text-sm space-y-1.5" style={{ borderColor: 'var(--sg-border)', backgroundColor: 'var(--sg-surface-muted)' }}>
                     <div className="flex justify-between gap-2">
-                      <span className="font-medium">{pickLocalized(l.item)}</span>
-                      <button id={`pos-remove-${l.item.sku}`} aria-label={t('pos.remove')} onClick={() => setCart((c) => c.filter((x) => x.item.id !== l.item.id))}><Trash2 size={14} /></button>
+                      <span className="font-bold">{pickLocalized(l.item)}</span>
+                      <button id={`pos-remove-${l.item.sku}`} aria-label={t('pos.remove')} className="text-red-500 hover:text-red-700 cursor-pointer" onClick={() => setCart((c) => c.filter((x) => x.item.id !== l.item.id))}><Trash2 size={15} /></button>
                     </div>
                     <div className="flex items-center gap-2 flex-wrap">
-                      <button id={`pos-dec-${l.item.sku}`} className="sg-btn-secondary px-2 py-0.5" onClick={() => setQty(l.item.id, l.quantity - 1)}><Minus size={12} /></button>
-                      <input id={`pos-qty-${l.item.sku}`} type="number" min={1} className="sg-input !w-16 text-center" value={l.quantity} onChange={(e) => setQty(l.item.id, Number(e.target.value) || 1)} />
-                      <button id={`pos-inc-${l.item.sku}`} className="sg-btn-secondary px-2 py-0.5" onClick={() => setQty(l.item.id, l.quantity + 1)}><Plus size={12} /></button>
+                      <button id={`pos-dec-${l.item.sku}`} className="sg-btn-secondary !min-h-8 !px-2 !py-0.5" onClick={() => setQty(l.item.id, l.quantity - 1)}><Minus size={12} /></button>
+                      <input id={`pos-qty-${l.item.sku}`} type="number" min={1} className="sg-input !min-h-8 !w-16 text-center font-bold" value={l.quantity} onChange={(e) => setQty(l.item.id, Number(e.target.value) || 1)} />
+                      <button id={`pos-inc-${l.item.sku}`} className="sg-btn-secondary !min-h-8 !px-2 !py-0.5" onClick={() => setQty(l.item.id, l.quantity + 1)}><Plus size={12} /></button>
                       <label className="inline-flex items-center gap-1 text-xs opacity-80 whitespace-nowrap">{t('pos.price')}
-                        <input id={`pos-price-${l.item.sku}`} className="sg-input !w-24 text-end" inputMode="decimal" value={l.unitPrice} onChange={(e) => patchLine(l.item.id, { unitPrice: e.target.value })} />
+                        <input id={`pos-price-${l.item.sku}`} className="sg-input !min-h-8 !w-24 text-end" inputMode="decimal" value={l.unitPrice} onChange={(e) => patchLine(l.item.id, { unitPrice: e.target.value })} />
                       </label>
                       <label className="inline-flex items-center gap-1 text-xs opacity-80 whitespace-nowrap">{t('pos.lineDiscount')}
-                        <input id={`pos-disc-${l.item.sku}`} className="sg-input !w-20 text-end" inputMode="decimal" value={l.discount} onChange={(e) => patchLine(l.item.id, { discount: e.target.value })} />
+                        <input id={`pos-disc-${l.item.sku}`} className="sg-input !min-h-8 !w-20 text-end" inputMode="decimal" value={l.discount} onChange={(e) => patchLine(l.item.id, { discount: e.target.value })} />
                       </label>
                     </div>
-                    <div className="text-end sg-num font-semibold">{money(fromCents(Math.round(l.quantity * toCents(l.unitPrice)) - toCents(l.discount || '0')))}</div>
+                    <div className="text-end sg-num font-extrabold" style={{ color: '#1e40af' }}>{money(fromCents(Math.round(l.quantity * toCents(l.unitPrice)) - toCents(l.discount || '0')))}</div>
                   </div>
                 ))}
               </div>
             )}
 
-            <div className="space-y-1.5 text-sm border-t pt-2" style={{ borderColor: 'var(--sg-border, #e5e7eb)' }}>
+            <div className="space-y-1.5 text-sm border-t pt-2.5" style={{ borderColor: 'var(--sg-border)' }}>
               <Row label={t('pos.subtotal')} value={money(totals.subtotal)} />
               <label className="flex items-center justify-between gap-2">
                 <span className="whitespace-nowrap">{t('pos.orderDiscount')}</span>
@@ -346,7 +476,14 @@ export const PosPage: React.FC<PosPageProps> = ({ user, orgSettings, onNavigate 
               </label>
               <Row label={t('pos.discount')} value={money(totals.discount)} />
               <Row label={t('pos.tax')} value={money(totals.tax)} />
-              <div className="flex justify-between text-lg font-bold" id="pos-total"><span>{t('pos.total')}</span><span className="sg-num whitespace-nowrap">{money(totals.total)}</span></div>
+              <div
+                className="flex justify-between items-center text-lg font-black px-4 py-3 rounded-xl text-white shadow-md mt-2"
+                style={{ background: 'linear-gradient(135deg, #2563eb 0%, #1e40af 100%)' }}
+                id="pos-total"
+              >
+                <span>{t('pos.total')}</span>
+                <span className="sg-num whitespace-nowrap">{money(totals.total)}</span>
+              </div>
             </div>
 
             <label className="block text-sm">{t('pos.customer')}
@@ -388,6 +525,7 @@ export const PosPage: React.FC<PosPageProps> = ({ user, orgSettings, onNavigate 
             <button id="pos-checkout" className="sg-btn-primary w-full py-3 text-base" disabled={busy || cart.length === 0 || !register} onClick={() => void checkout()}>
               {busy ? t('pos.loading') : `${t('pos.checkout')} — ${money(totals.total)}`}
             </button>
+            </div>
           </div>
         </div>
       )}

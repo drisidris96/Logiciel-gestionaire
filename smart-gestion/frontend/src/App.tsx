@@ -264,7 +264,7 @@ export const App: React.FC = () => {
               onSettingsUpdated={setOrgSettings}
             />
           ) : activeNav === 'pos' ? (
-            <PosPage user={user} orgSettings={orgSettings} onNavigate={setActiveNav} />
+            <PosPage user={user} orgSettings={orgSettings} onNavigate={setActiveNav} onLogout={handleLogout} />
           ) : activeNav === 'cash_register' ? (
             <CashRegisterPage user={user} orgSettings={orgSettings} />
           ) : activeNav === 'inventory' ? (
