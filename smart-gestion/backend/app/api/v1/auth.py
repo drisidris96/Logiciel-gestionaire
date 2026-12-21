@@ -250,23 +250,15 @@ def setup_first_admin(
     if payload.password in ("SmartGestion@2026", "Cashier@2026"):
         raise HTTPException(status_code=400, detail="Default development passwords are not allowed")
 
-    from app.db.seed import seed_database
+    from app.db.seed import seed_minimal_structure
 
-    org = seed_database(db)
-    # Disable any seeded dev cashier account (avoid deleting due to FK references in seeded demo rows)
-    dev_cashier = db.scalar(select(User).where(User.username == "cashier"))
-    if dev_cashier:
-        dev_cashier.is_active = False
-        dev_cashier.password_hash = hash_password(secrets.token_urlsafe(32))
-    admin_user = db.scalar(select(User).where(User.username == "admin"))
-    assert admin_user is not None
-    admin_user.full_name = payload.full_name.strip()
-    admin_user.username = payload.username.strip().lower()
-    admin_user.email = payload.email.strip().lower()
-    admin_user.password_hash = hash_password(payload.password)
-    admin_user.is_active = True
-    db.commit()
-    db.refresh(admin_user)
+    _, admin_user = seed_minimal_structure(
+        db,
+        full_name=payload.full_name.strip(),
+        username=payload.username.strip().lower(),
+        email=payload.email.strip().lower(),
+        password_hash=hash_password(payload.password),
+    )
 
     return login(
         payload=LoginRequest(username_or_email=admin_user.username, password=payload.password),

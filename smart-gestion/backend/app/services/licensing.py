@@ -77,11 +77,62 @@ def verify_signed_envelope(
         return False, f"Invalid cryptographic signature: {exc}"
 
 
-def check_license_active(payload: dict[str, Any], now: datetime | None = None) -> tuple[bool, str]:
-    """Check status and expiration timestamp of a verified license payload."""
+def get_machine_hardware_id() -> str:
+    """Return a deterministic machine hardware fingerprint (HW-XXXXXXXXXXXXXXXX) for license binding."""
+    import hashlib
+    from pathlib import Path
+    import platform
+    import sys
+    import uuid
+
+    raw_id = ""
+    if sys.platform == "win32":
+        try:
+            import winreg  # type: ignore[import-not-found]
+
+            with winreg.OpenKey(winreg.HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Cryptography") as key:
+                val, _ = winreg.QueryValueEx(key, "MachineGuid")
+                if val:
+                    raw_id = str(val).strip()
+        except Exception:
+            pass
+    else:
+        for p in ("/etc/machine-id", "/var/lib/dbus/machine-id"):
+            fp = Path(p)
+            if fp.is_file():
+                try:
+                    raw_id = fp.read_text(encoding="utf-8").strip()
+                    if raw_id:
+                        break
+                except Exception:
+                    pass
+
+    if not raw_id:
+        raw_id = f"{platform.node()}:{uuid.getnode()}"
+
+    digest = hashlib.sha256(f"smart-gestion-hw:{raw_id}".encode("utf-8")).hexdigest()[:16].upper()
+    return f"HW-{digest}"
+
+
+def check_license_active(
+    payload: dict[str, Any],
+    now: datetime | None = None,
+    current_hardware_id: str | None = None,
+) -> tuple[bool, str]:
+    """Check status, expiration timestamp, and optional hardware_id binding of a verified license payload."""
     status = str(payload.get("status", "active"))
     if status in ("revoked", "suspended"):
         return False, f"License is {status}"
+
+    bound_hw = str(payload.get("hardware_id") or "").strip().upper()
+    if bound_hw:
+        actual_hw = (current_hardware_id or get_machine_hardware_id()).strip().upper()
+        if bound_hw != actual_hw:
+            return (
+                False,
+                f"هذا السيريال مرتبط بجهاز آخر ولا يمكن استخدامه على هذا الجهاز (hardware_id mismatch: expected {bound_hw}, got {actual_hw})",
+            )
+
     exp = payload.get("expires_at")
     if exp:
         try:

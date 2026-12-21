@@ -17,7 +17,7 @@ from app.api.deps import AuthContext, get_auth_context
 from app.core.config import settings
 from app.core.database import get_db
 from app.models import AuditLog, Setting
-from app.services.licensing import check_license_active, verify_signed_envelope
+from app.services.licensing import check_license_active, get_machine_hardware_id, verify_signed_envelope
 
 router = APIRouter(prefix="/license", tags=["license"])
 
@@ -77,28 +77,32 @@ def get_license_status(
     ctx: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
 ) -> dict[str, Any]:
-    """Return active master license details, expiration status, and occupied device slots."""
+    """Return active master license details, expiration status, machine hardware ID, and occupied device slots."""
     _, state = _load_state(db, ctx.active_organization_id)
     lic = state.get("license")
     devices: dict[str, dict[str, Any]] = state.get("devices", {})
     active_devices = [d for d in devices.values() if d.get("status") == "authorized"]
+    machine_hw = get_machine_hardware_id()
 
     if not lic:
         return {
             "activated": False,
             "active": False,
             "reason": "No master license activated",
+            "machine_hardware_id": machine_hw,
             "max_devices": 3,
             "occupied_slots": len(active_devices),
             "devices": list(devices.values()),
         }
 
-    is_active, reason = check_license_active(lic["payload"])
+    is_active, reason = check_license_active(lic["payload"], current_hardware_id=machine_hw)
     max_dev = int(lic["payload"].get("max_devices", 3))
     return {
         "activated": True,
         "active": is_active,
         "reason": reason,
+        "machine_hardware_id": machine_hw,
+        "bound_hardware_id": lic["payload"].get("hardware_id"),
         "serial_number": lic["payload"].get("serial_number"),
         "license_type": lic["payload"].get("license_type"),
         "customer_name": lic["payload"].get("customer_name"),
@@ -127,7 +131,7 @@ def activate_master_license(
         raise HTTPException(status_code=400, detail=msg)
 
     lic_payload = payload.envelope["payload"]
-    active, reason = check_license_active(lic_payload)
+    active, reason = check_license_active(lic_payload, current_hardware_id=get_machine_hardware_id())
     if not active:
         raise HTTPException(status_code=403, detail=reason)
 

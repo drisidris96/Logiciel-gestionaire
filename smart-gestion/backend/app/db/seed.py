@@ -754,6 +754,206 @@ def seed_database(db: Session) -> Organization:
     return org
 
 
+def seed_minimal_structure(
+    db: Session,
+    *,
+    full_name: str,
+    username: str,
+    email: str,
+    password_hash: str,
+) -> tuple[Organization, User]:
+    """Seed only essential reference data (currencies, roles, permissions, activities, org, main branch, empty warehouse & cash register) and the first Super Admin with zero demo records."""
+    # 1. Currencies
+    currencies_data = [
+        ("DZD", "دينار جزائري", "Dinar Algérien", "Algerian Dinar", "دج", 2, Decimal("1.000000"), True),
+        ("EUR", "يورو", "Euro", "Euro", "€", 2, Decimal("148.500000"), False),
+        ("USD", "دولار أمريكي", "Dollar Américain", "US Dollar", "$", 2, Decimal("135.200000"), False),
+    ]
+    for code, ar, fr, en, symbol, dec, rate, is_def in currencies_data:
+        if not db.get(Currency, code):
+            db.add(
+                Currency(
+                    code=code,
+                    name_ar=ar,
+                    name_fr=fr,
+                    name_en=en,
+                    symbol=symbol,
+                    decimal_places=dec,
+                    exchange_rate_to_base=rate,
+                    is_default=is_def,
+                    is_active=True,
+                )
+            )
+    db.flush()
+
+    # 2. Business Activities
+    activities_by_code: dict[str, BusinessActivity] = {}
+    for code, ar, fr, en in DEFAULT_ACTIVITIES:
+        act = db.scalar(select(BusinessActivity).where(BusinessActivity.code == code))
+        if not act:
+            act = BusinessActivity(code=code, name_ar=ar, name_fr=fr, name_en=en, is_system=True)
+            db.add(act)
+            db.flush()
+        activities_by_code[code] = act
+
+    # 3. Default Roles & Permissions
+    roles_by_code: dict[str, Role] = {}
+    for code, ar, fr, en in DEFAULT_ROLES:
+        role = db.scalar(select(Role).where(Role.code == code, Role.organization_id.is_(None)))
+        if not role:
+            role = Role(
+                organization_id=None,
+                code=code,
+                name_ar=ar,
+                name_fr=fr,
+                name_en=en,
+                is_system=True,
+            )
+            db.add(role)
+            db.flush()
+        roles_by_code[code] = role
+
+    permissions_data = [
+        ("dashboard.view", "dashboard", "View executive dashboard and KPIs"),
+        ("pos.operate", "pos", "Create POS invoices and collect payments"),
+        ("pos.cancel_sale", "pos", "Cancel or refund POS invoices"),
+        ("items.view", "items", "View items and categories"),
+        ("items.manage", "items", "Create, edit, and price items"),
+        ("barcodes.manage", "barcodes", "Generate and print barcodes"),
+        ("inventory.view", "inventory", "Inspect warehouse stock"),
+        ("inventory.adjust", "inventory", "Adjust stock and transfer between warehouses"),
+        ("purchases.manage", "purchases", "Create purchase orders and receive stock"),
+        ("partners.manage", "partners", "Manage customers and suppliers"),
+        ("cash_register.operate", "cash_register", "Open, operate, and close cashier sessions"),
+        ("accounting.view", "accounting", "View accounting ledger and reports"),
+        ("travel.manage", "travel_agency", "Manage travel agency dossiers and bookings"),
+        ("users.manage", "users", "Manage employees, roles, and branch scopes"),
+        ("organizations.manage", "organizations", "Manage organizations and branches"),
+        ("settings.manage", "settings", "Update branding, modules, and preferences"),
+        ("backups.manage", "backups", "Create and restore database backups"),
+    ]
+    perms_by_code: dict[str, Permission] = {}
+    for code, mod, desc in permissions_data:
+        perm = db.scalar(select(Permission).where(Permission.code == code))
+        if not perm:
+            perm = Permission(code=code, module_key=mod, description=desc)
+            db.add(perm)
+            db.flush()
+        perms_by_code[code] = perm
+
+    for role_code, role in roles_by_code.items():
+        if role_code in ("super_admin", "admin"):
+            for perm in perms_by_code.values():
+                exists = db.scalar(
+                    select(RolePermission).where(
+                        RolePermission.role_id == role.id,
+                        RolePermission.permission_id == perm.id,
+                    )
+                )
+                if not exists:
+                    db.add(RolePermission(role_id=role.id, permission_id=perm.id))
+    db.flush()
+
+    # 4. Clean Organization + Modules
+    org = db.scalar(select(Organization).where(Organization.code == "SMART-DZ-01"))
+    if not org:
+        org = Organization(
+            code="SMART-DZ-01",
+            name_ar="مؤسستي — SMART GESTION",
+            name_fr="Mon Entreprise — SMART GESTION",
+            name_en="My Business — SMART GESTION",
+            default_currency_code="DZD",
+            default_language="ar",
+            timezone="Africa/Algiers",
+            date_format="DD/MM/YYYY",
+            number_format="1 234,56",
+            brand_color="#2563eb",
+        )
+        db.add(org)
+        db.flush()
+
+        for mod_key, enabled in DEFAULT_MODULES:
+            db.add(
+                OrganizationModule(
+                    organization_id=org.id,
+                    module_key=mod_key,
+                    is_enabled=enabled,
+                    config_json={"version": 1},
+                )
+            )
+
+    # 5. Main Branch
+    main_branch = db.scalar(select(Branch).where(Branch.organization_id == org.id, Branch.is_main.is_(True)))
+    if not main_branch:
+        main_branch = Branch(
+            organization_id=org.id,
+            business_activity_id=activities_by_code["retail"].id,
+            code="BR-MAIN-01",
+            name_ar="الفرع الرئيسي",
+            name_fr="Siège Principal",
+            name_en="Main Branch",
+            is_main=True,
+        )
+        db.add(main_branch)
+        db.flush()
+
+    # 6. Empty Main Warehouse & Empty Main Cash Register
+    wh_main = db.scalar(select(Warehouse).where(Warehouse.organization_id == org.id, Warehouse.is_default.is_(True)))
+    if not wh_main:
+        db.add(
+            Warehouse(
+                organization_id=org.id,
+                branch_id=main_branch.id,
+                code="WH-MAIN-01",
+                name_ar="المخزن الرئيسي",
+                name_fr="Entrepôt Principal",
+                name_en="Main Warehouse",
+                is_default=True,
+            )
+        )
+
+    reg_main = db.scalar(select(CashRegister).where(CashRegister.organization_id == org.id))
+    if not reg_main:
+        db.add(
+            CashRegister(
+                organization_id=org.id,
+                branch_id=main_branch.id,
+                code="REG-MAIN-01",
+                name="الصندوق الرئيسي",
+                current_balance=Decimal("0.00"),
+                is_active=True,
+            )
+        )
+
+    # 7. Default Units
+    if not db.scalar(select(Unit).where(Unit.organization_id == org.id, Unit.code == "PCS")):
+        db.add_all(
+            [
+                Unit(organization_id=org.id, code="PCS", name_ar="قطعة", name_fr="Pièce", name_en="Piece", allow_decimals=False),
+                Unit(organization_id=org.id, code="SRV", name_ar="خدمة", name_fr="Prestation", name_en="Service", allow_decimals=False),
+            ]
+        )
+
+    # 8. First Super Admin User (zero demo accounts)
+    admin_user = User(
+        organization_id=org.id,
+        default_branch_id=main_branch.id,
+        username=username,
+        email=email,
+        full_name=full_name,
+        password_hash=password_hash,
+        preferred_language="ar",
+        is_active=True,
+        is_superuser=True,
+    )
+    db.add(admin_user)
+    db.flush()
+    db.add(UserRole(user_id=admin_user.id, role_id=roles_by_code["super_admin"].id, branch_id=None))
+    db.commit()
+    db.refresh(admin_user)
+    return org, admin_user
+
+
 def main() -> None:
     """CLI entrypoint: python -m app.db.seed"""
     with SessionLocal() as session:

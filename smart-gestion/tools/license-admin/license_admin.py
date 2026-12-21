@@ -79,6 +79,7 @@ def issue_license(
     business_name: str,
     license_type: str,
     max_devices: int = 3,
+    hardware_id: str | None = None,
     out_file: str | None = None,
 ) -> dict[str, Any]:
     if license_type not in DURATION_DAYS:
@@ -90,7 +91,7 @@ def issue_license(
     expires_at = (now + timedelta(days=days)).isoformat() if days is not None else None
     serial = f"SG-{now.year}-{secrets.token_hex(2).upper()}-{secrets.token_hex(2).upper()}"
 
-    payload = {
+    payload: dict[str, Any] = {
         "serial_number": serial,
         "license_type": license_type,
         "max_devices": max_devices,
@@ -100,6 +101,8 @@ def issue_license(
         "expires_at": expires_at,
         "status": "active",
     }
+    if hardware_id and hardware_id.strip():
+        payload["hardware_id"] = hardware_id.strip().upper()
     sig = _b64u(priv.sign(canonical_json(payload)))
     envelope = {"payload": payload, "signature": sig, "public_key": pub_b64}
 
@@ -122,6 +125,7 @@ def main() -> None:
     iss.add_argument("--business", required=True)
     iss.add_argument("--type", required=True, choices=list(DURATION_DAYS.keys()))
     iss.add_argument("--max-devices", type=int, default=3)
+    iss.add_argument("--hardware-id", default=None, help="Bind license to a specific machine hardware_id (e.g. HW-XXXX)")
     iss.add_argument("--out", default=None)
     sub.add_parser("list")
 
@@ -135,6 +139,7 @@ def main() -> None:
             business_name=args.business,
             license_type=args.type,
             max_devices=args.max_devices,
+            hardware_id=args.hardware_id,
             out_file=args.out,
         )
         print(json.dumps(env, indent=2, ensure_ascii=False))
