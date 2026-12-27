@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import Optional
 from datetime import datetime
 from decimal import Decimal
 
@@ -55,13 +57,13 @@ class CashSession(Base, UUIDPrimaryKeyMixin):
     expected_closing_balance: Mapped[Decimal] = mapped_column(
         MoneyType, default=ZERO_MONEY, nullable=False
     )
-    actual_counted_balance: Mapped[Decimal | None] = mapped_column(MoneyType, nullable=True)
-    difference_amount: Mapped[Decimal | None] = mapped_column(MoneyType, nullable=True)
+    actual_counted_balance: Mapped[Optional[Decimal]] = mapped_column(MoneyType, nullable=True)
+    difference_amount: Mapped[Optional[Decimal]] = mapped_column(MoneyType, nullable=True)
     opened_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )
-    closed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
-    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    closed_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
 
 class CashTransaction(Base, UUIDPrimaryKeyMixin):
@@ -79,10 +81,10 @@ class CashTransaction(Base, UUIDPrimaryKeyMixin):
         String(32), nullable=False
     )  # inflow | outflow | sale_payment | expense_payment | transfer
     amount: Mapped[Decimal] = mapped_column(MoneyType, nullable=False)
-    reference_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    reference_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    created_by_id: Mapped[str | None] = mapped_column(
+    reference_type: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    reference_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_by_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(

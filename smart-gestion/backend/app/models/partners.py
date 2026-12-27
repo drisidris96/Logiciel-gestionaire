@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import Optional
 from decimal import Decimal
 from sqlalchemy import Boolean, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
@@ -20,17 +22,17 @@ class Customer(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     code: Mapped[str] = mapped_column(String(64), nullable=False)
     full_name: Mapped[str] = mapped_column(String(200), nullable=False, index=True)
-    phone: Mapped[str | None] = mapped_column(String(40), nullable=True, index=True)
-    email: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    address: Mapped[str | None] = mapped_column(Text, nullable=True)
-    national_id_number: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    phone: Mapped[Optional[str]] = mapped_column(String(40), nullable=True, index=True)
+    email: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    address: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    national_id_number: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
     category: Mapped[str] = mapped_column(String(64), default="regular", nullable=False)
 
     opening_balance: Mapped[Decimal] = mapped_column(MoneyType, default=ZERO_MONEY, nullable=False)
     current_balance: Mapped[Decimal] = mapped_column(MoneyType, default=ZERO_MONEY, nullable=False)
     credit_limit: Mapped[Decimal] = mapped_column(MoneyType, default=ZERO_MONEY, nullable=False)
 
-    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     is_archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
 
 
@@ -45,14 +47,14 @@ class Supplier(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     code: Mapped[str] = mapped_column(String(64), nullable=False)
     company_name: Mapped[str] = mapped_column(String(200), nullable=False, index=True)
-    contact_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
-    email: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    address: Mapped[str | None] = mapped_column(Text, nullable=True)
-    tax_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    contact_name: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    phone: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    email: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    address: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    tax_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
 
     opening_balance: Mapped[Decimal] = mapped_column(MoneyType, default=ZERO_MONEY, nullable=False)
     current_balance: Mapped[Decimal] = mapped_column(MoneyType, default=ZERO_MONEY, nullable=False)
 
-    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     is_archived: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

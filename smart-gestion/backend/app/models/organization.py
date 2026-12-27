@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import Optional, List, Dict
 from typing import Any
 from sqlalchemy import Boolean, ForeignKey, JSON, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -31,12 +33,12 @@ class Organization(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     name_ar: Mapped[str] = mapped_column(String(200), nullable=False)
     name_fr: Mapped[str] = mapped_column(String(200), nullable=False)
     name_en: Mapped[str] = mapped_column(String(200), nullable=False)
-    tax_id: Mapped[str | None] = mapped_column(String(80), nullable=True)
-    commercial_register: Mapped[str | None] = mapped_column(String(80), nullable=True)
-    phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
-    email: Mapped[str | None] = mapped_column(String(160), nullable=True)
-    address: Mapped[str | None] = mapped_column(Text, nullable=True)
-    logo_url: Mapped[str | None] = mapped_column(Text, nullable=True)
+    tax_id: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    commercial_register: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    phone: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
+    email: Mapped[Optional[str]] = mapped_column(String(160), nullable=True)
+    address: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    logo_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     default_currency_code: Mapped[str] = mapped_column(
         String(3), ForeignKey("currencies.code"), default="DZD", nullable=False
     )
@@ -47,8 +49,8 @@ class Organization(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     brand_color: Mapped[str] = mapped_column(String(24), default="#2563eb", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
-    branches: Mapped[list["Branch"]] = relationship(back_populates="organization")
-    modules: Mapped[list["OrganizationModule"]] = relationship(back_populates="organization")
+    branches: Mapped[List["Branch"]] = relationship(back_populates="organization")
+    modules: Mapped[List["OrganizationModule"]] = relationship(back_populates="organization")
 
 
 class Branch(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -60,15 +62,15 @@ class Branch(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     organization_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    business_activity_id: Mapped[str | None] = mapped_column(
+    business_activity_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("business_activities.id"), nullable=True
     )
     code: Mapped[str] = mapped_column(String(64), nullable=False)
     name_ar: Mapped[str] = mapped_column(String(160), nullable=False)
     name_fr: Mapped[str] = mapped_column(String(160), nullable=False)
     name_en: Mapped[str] = mapped_column(String(160), nullable=False)
-    address: Mapped[str | None] = mapped_column(Text, nullable=True)
-    phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
+    address: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    phone: Mapped[Optional[str]] = mapped_column(String(40), nullable=True)
     is_main: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
@@ -89,7 +91,7 @@ class OrganizationModule(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     )
     module_key: Mapped[str] = mapped_column(String(64), nullable=False)
     is_enabled: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    config_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    config_json: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
 
     organization: Mapped["Organization"] = relationship(back_populates="modules")
 
@@ -105,11 +107,11 @@ class Setting(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     organization_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    branch_id: Mapped[str | None] = mapped_column(
+    branch_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("branches.id", ondelete="CASCADE"), nullable=True
     )
     setting_key: Mapped[str] = mapped_column(String(120), nullable=False)
-    setting_value_json: Mapped[dict[str, Any]] = mapped_column(JSON, nullable=False)
+    setting_value_json: Mapped[Dict[str, Any]] = mapped_column(JSON, nullable=False)
 
 
 class CustomField(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -123,7 +125,7 @@ class CustomField(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     organization_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    business_activity_id: Mapped[str | None] = mapped_column(
+    business_activity_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("business_activities.id"), nullable=True
     )
     entity_type: Mapped[str] = mapped_column(String(64), nullable=False)
@@ -132,6 +134,6 @@ class CustomField(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     label_fr: Mapped[str] = mapped_column(String(160), nullable=False)
     label_en: Mapped[str] = mapped_column(String(160), nullable=False)
     field_type: Mapped[str] = mapped_column(String(32), default="text", nullable=False)
-    options_json: Mapped[list[str] | None] = mapped_column(JSON, nullable=True)
+    options_json: Mapped[Optional[List[str]]] = mapped_column(JSON, nullable=True)
     is_required: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)

@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import Optional, List
 from datetime import datetime
 from decimal import Decimal
 
@@ -35,16 +37,16 @@ class Sale(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     branch_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("branches.id", ondelete="RESTRICT"), nullable=False
     )
-    warehouse_id: Mapped[str | None] = mapped_column(
+    warehouse_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("warehouses.id", ondelete="SET NULL"), nullable=True
     )
-    cash_session_id: Mapped[str | None] = mapped_column(
+    cash_session_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("cash_sessions.id", ondelete="SET NULL"), nullable=True
     )
-    customer_id: Mapped[str | None] = mapped_column(
+    customer_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("customers.id", ondelete="SET NULL"), nullable=True, index=True
     )
-    business_activity_id: Mapped[str | None] = mapped_column(
+    business_activity_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("business_activities.id", ondelete="SET NULL"), nullable=True
     )
 
@@ -63,11 +65,11 @@ class Sale(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         String(3), ForeignKey("currencies.code"), default="DZD", nullable=False
     )
 
-    idempotency_key: Mapped[str | None] = mapped_column(String(80), nullable=True)
-    cancelled_by_id: Mapped[str | None] = mapped_column(
+    idempotency_key: Mapped[Optional[str]] = mapped_column(String(80), nullable=True)
+    cancelled_by_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
-    cancel_reason: Mapped[str | None] = mapped_column(Text, nullable=True)
+    cancel_reason: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_by_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False, index=True
     )
@@ -75,7 +77,7 @@ class Sale(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         DateTime(timezone=True), default=utc_now, nullable=False
     )
 
-    items: Mapped[list["SaleItem"]] = relationship(back_populates="sale", cascade="all, delete-orphan")
+    items: Mapped[List["SaleItem"]] = relationship(back_populates="sale", cascade="all, delete-orphan")
 
 
 class SaleItem(Base, UUIDPrimaryKeyMixin):
@@ -115,7 +117,7 @@ class Purchase(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     branch_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("branches.id", ondelete="RESTRICT"), nullable=False
     )
-    warehouse_id: Mapped[str | None] = mapped_column(
+    warehouse_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("warehouses.id", ondelete="SET NULL"), nullable=True
     )
     supplier_id: Mapped[str] = mapped_column(
@@ -142,7 +144,7 @@ class Purchase(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         DateTime(timezone=True), default=utc_now, nullable=False
     )
 
-    items: Mapped[list["PurchaseItem"]] = relationship(
+    items: Mapped[List["PurchaseItem"]] = relationship(
         back_populates="purchase", cascade="all, delete-orphan"
     )
 
@@ -186,22 +188,22 @@ class Payment(Base, UUIDPrimaryKeyMixin):
         String(3), ForeignKey("currencies.code"), default="DZD", nullable=False
     )
 
-    customer_id: Mapped[str | None] = mapped_column(
+    customer_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("customers.id", ondelete="SET NULL"), nullable=True
     )
-    supplier_id: Mapped[str | None] = mapped_column(
+    supplier_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("suppliers.id", ondelete="SET NULL"), nullable=True
     )
-    sale_id: Mapped[str | None] = mapped_column(
+    sale_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("sales.id", ondelete="SET NULL"), nullable=True
     )
-    purchase_id: Mapped[str | None] = mapped_column(
+    purchase_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("purchases.id", ondelete="SET NULL"), nullable=True
     )
-    cash_session_id: Mapped[str | None] = mapped_column(
+    cash_session_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("cash_sessions.id", ondelete="SET NULL"), nullable=True
     )
-    reference_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    reference_note: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_by_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )
@@ -221,7 +223,7 @@ class Expense(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     branch_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("branches.id", ondelete="RESTRICT"), nullable=False, index=True
     )
-    cash_session_id: Mapped[str | None] = mapped_column(
+    cash_session_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("cash_sessions.id", ondelete="SET NULL"), nullable=True
     )
     category: Mapped[str] = mapped_column(String(80), nullable=False)
@@ -231,7 +233,7 @@ class Expense(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         String(3), ForeignKey("currencies.code"), default="DZD", nullable=False
     )
     payment_method: Mapped[str] = mapped_column(String(32), default="cash", nullable=False)
-    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     created_by_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="RESTRICT"), nullable=False
     )

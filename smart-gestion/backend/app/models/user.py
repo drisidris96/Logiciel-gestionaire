@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import Optional, List, Dict
 from datetime import datetime
 from typing import Any
 
@@ -16,14 +18,14 @@ class Role(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     __tablename__ = "roles"
 
-    organization_id: Mapped[str | None] = mapped_column(
+    organization_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=True, index=True
     )
     code: Mapped[str] = mapped_column(String(64), nullable=False, index=True)
     name_ar: Mapped[str] = mapped_column(String(140), nullable=False)
     name_fr: Mapped[str] = mapped_column(String(140), nullable=False)
     name_en: Mapped[str] = mapped_column(String(140), nullable=False)
-    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     is_system: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
 
 
@@ -64,7 +66,7 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     organization_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    default_branch_id: Mapped[str | None] = mapped_column(
+    default_branch_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("branches.id", ondelete="SET NULL"), nullable=True
     )
     username: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
@@ -74,9 +76,9 @@ class User(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     preferred_language: Mapped[str] = mapped_column(String(5), default="ar", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     is_superuser: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_login_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    user_roles: Mapped[list["UserRole"]] = relationship(back_populates="user", cascade="all, delete-orphan")
+    user_roles: Mapped[List["UserRole"]] = relationship(back_populates="user", cascade="all, delete-orphan")
 
 
 class UserRole(Base, UUIDPrimaryKeyMixin, TimestampMixin):
@@ -93,7 +95,7 @@ class UserRole(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     role_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("roles.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    branch_id: Mapped[str | None] = mapped_column(
+    branch_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("branches.id", ondelete="CASCADE"), nullable=True
     )
 
@@ -113,18 +115,18 @@ class AuditLog(Base, UUIDPrimaryKeyMixin):
     organization_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False
     )
-    branch_id: Mapped[str | None] = mapped_column(
+    branch_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("branches.id", ondelete="SET NULL"), nullable=True
     )
-    user_id: Mapped[str | None] = mapped_column(
+    user_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     action: Mapped[str] = mapped_column(String(100), nullable=False)
     entity_type: Mapped[str] = mapped_column(String(80), nullable=False)
-    entity_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    before_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
-    after_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
-    ip_address: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    entity_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    before_json: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
+    after_json: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
+    ip_address: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utc_now, nullable=False
     )

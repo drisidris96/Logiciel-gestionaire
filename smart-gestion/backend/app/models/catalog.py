@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import Optional, Dict
 from decimal import Decimal
 from typing import Any
 
@@ -71,7 +73,7 @@ class ItemCategory(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     organization_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    parent_id: Mapped[str | None] = mapped_column(
+    parent_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("item_categories.id", ondelete="SET NULL"), nullable=True
     )
     name_ar: Mapped[str] = mapped_column(String(160), nullable=False)
@@ -89,16 +91,16 @@ class Item(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     organization_id: Mapped[str] = mapped_column(
         String(36), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True
     )
-    category_id: Mapped[str | None] = mapped_column(
+    category_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("item_categories.id", ondelete="SET NULL"), nullable=True
     )
-    unit_id: Mapped[str | None] = mapped_column(
+    unit_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("units.id", ondelete="SET NULL"), nullable=True
     )
-    default_supplier_id: Mapped[str | None] = mapped_column(
+    default_supplier_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("suppliers.id", ondelete="SET NULL"), nullable=True
     )
-    business_activity_id: Mapped[str | None] = mapped_column(
+    business_activity_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("business_activities.id", ondelete="SET NULL"), nullable=True
     )
 
@@ -106,12 +108,12 @@ class Item(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         String(32), default="physical", nullable=False, index=True
     )  # physical | service | non_stock | package | custom
     sku: Mapped[str] = mapped_column(String(80), nullable=False, index=True)
-    primary_barcode: Mapped[str | None] = mapped_column(String(80), nullable=True, index=True)
+    primary_barcode: Mapped[Optional[str]] = mapped_column(String(80), nullable=True, index=True)
 
     name_ar: Mapped[str] = mapped_column(String(200), nullable=False)
     name_fr: Mapped[str] = mapped_column(String(200), nullable=False)
     name_en: Mapped[str] = mapped_column(String(200), nullable=False)
-    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    description: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
 
     purchase_price: Mapped[Decimal] = mapped_column(MoneyType, default=ZERO_MONEY, nullable=False)
     selling_price: Mapped[Decimal] = mapped_column(MoneyType, default=ZERO_MONEY, nullable=False)
@@ -120,8 +122,8 @@ class Item(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     track_inventory: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     min_stock_level: Mapped[Decimal] = mapped_column(QuantityType, default=ZERO_QTY, nullable=False)
-    image_url: Mapped[str | None] = mapped_column(Text, nullable=True)
-    custom_attributes_json: Mapped[dict[str, Any] | None] = mapped_column(JSON, nullable=True)
+    image_url: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    custom_attributes_json: Mapped[Optional[Dict[str, Any]]] = mapped_column(JSON, nullable=True)
 
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     version_number: Mapped[int] = mapped_column(Integer, default=1, nullable=False)

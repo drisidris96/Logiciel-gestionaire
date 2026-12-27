@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import Optional
 from datetime import date, datetime
 from decimal import Decimal
 
@@ -92,11 +94,11 @@ class StockMovement(Base, UUIDPrimaryKeyMixin):
     quantity_delta: Mapped[Decimal] = mapped_column(QuantityType, nullable=False)
     balance_after: Mapped[Decimal] = mapped_column(QuantityType, nullable=False)
     unit_cost: Mapped[Decimal] = mapped_column(QuantityType, default=ZERO_QTY, nullable=False)
-    reference_type: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    reference_id: Mapped[str | None] = mapped_column(String(64), nullable=True)
-    expiry_date: Mapped[date | None] = mapped_column(Date, nullable=True)
-    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
-    created_by_id: Mapped[str | None] = mapped_column(
+    reference_type: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    reference_id: Mapped[Optional[str]] = mapped_column(String(64), nullable=True)
+    expiry_date: Mapped[Optional[date]] = mapped_column(Date, nullable=True)
+    notes: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
+    created_by_id: Mapped[Optional[str]] = mapped_column(
         String(36), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
     created_at: Mapped[datetime] = mapped_column(
