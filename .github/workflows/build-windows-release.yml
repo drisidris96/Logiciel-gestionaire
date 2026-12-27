@@ -133,6 +133,8 @@ jobs:
           iscc deploy\windows\installer\SmartGestion-Modern-Client.iss
           iscc /DARCH=x64 deploy\windows\installer\SmartGestion-Legacy-Client.iss
           iscc /DARCH=x86 deploy\windows\installer\SmartGestion-Legacy-Client.iss
+          iscc /DARCH=x64 deploy\windows\installer\SmartGestion-Win7-Standalone.iss
+          iscc /DARCH=x86 deploy\windows\installer\SmartGestion-Win7-Standalone.iss
           Get-FileHash release\installers\*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-File -FilePath release\installers\SHA256SUMS.txt -Encoding utf8
 
       - name: Test Complete Installer on Clean Windows Runner (No Docker)
@@ -188,5 +190,7 @@ jobs:
             smart-gestion/release/installers/SMART-GESTION-Modern-Client-Installer-x64.exe
             smart-gestion/release/installers/SMART-GESTION-Legacy-Client-Installer-x64.exe
             smart-gestion/release/installers/SMART-GESTION-Legacy-Client-Installer-x86.exe
+            smart-gestion/release/installers/SMART-GESTION-Win7-Standalone-Installer-x64.exe
+            smart-gestion/release/installers/SMART-GESTION-Win7-Standalone-Installer-x86.exe
             smart-gestion/release/installers/SHA256SUMS.txt
             smart-gestion/release/out/SmartGestion-v1.0.0-Central-Server-Win64.zip
