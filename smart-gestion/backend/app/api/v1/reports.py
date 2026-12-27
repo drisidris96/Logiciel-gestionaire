@@ -6,7 +6,10 @@ from datetime import date, datetime, time, timezone
 
 UTC = timezone.utc
 from decimal import Decimal
-from zoneinfo import ZoneInfo
+try:
+    from zoneinfo import ZoneInfo
+except ImportError:
+    from backports.zoneinfo import ZoneInfo  # type: ignore[no-redef]
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Response, status
 from sqlalchemy import select
