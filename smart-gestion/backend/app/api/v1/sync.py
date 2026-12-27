@@ -1,6 +1,10 @@
 """Phase 8 Offline Edge Queue, LAN Sync & Conflict Inspector router."""
 
-from datetime import UTC, datetime
+
+from __future__ import annotations
+from datetime import datetime, timezone
+
+UTC = timezone.utc
 import hashlib
 import json
 from typing import Any

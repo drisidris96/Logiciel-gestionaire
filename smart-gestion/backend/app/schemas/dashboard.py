@@ -1,5 +1,7 @@
 """Pydantic schemas for Main Dashboard KPIs, charts, alerts, and filter options."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from pydantic import BaseModel

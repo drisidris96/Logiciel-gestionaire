@@ -1,5 +1,7 @@
 """Pydantic v2 schemas for Phase 3 Unified Items (Products & Services), Categories, Units, Custom Fields, and Barcodes."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from typing import Any, Literal

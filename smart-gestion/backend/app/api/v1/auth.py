@@ -1,6 +1,10 @@
 """Authentication, profile permissions, password change, language preference, and tenant switching."""
 
-from datetime import UTC, datetime
+
+from __future__ import annotations
+from datetime import datetime, timezone
+
+UTC = timezone.utc
 import secrets
 
 from pydantic import BaseModel, Field

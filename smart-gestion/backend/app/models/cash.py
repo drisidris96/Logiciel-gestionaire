@@ -1,5 +1,7 @@
 """Cash register terminals, cashier sessions, and cash drawer transaction ledger."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 

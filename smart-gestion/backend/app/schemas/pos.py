@@ -1,5 +1,7 @@
 """Pydantic v2 schemas for Phase 4 Point of Sale (POS), Sales Invoices, Payments, Returns, and Cash Register Management."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from typing import Literal

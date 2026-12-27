@@ -1,5 +1,7 @@
 """Phase 2 Multi-Organization, Multi-Branch, and Business Activities management router."""
 
+
+from __future__ import annotations
 from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select

@@ -1,5 +1,7 @@
 """Pydantic v2 schemas for Phase 5 Suppliers, Multi-Warehouse Inventory, Stock Movements, Physical Counts, and Purchases."""
 
+
+from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal

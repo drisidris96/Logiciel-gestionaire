@@ -1,6 +1,10 @@
 """Authentication security helpers: bcrypt password hashing and signed JWT tokens."""
 
-from datetime import UTC, datetime, timedelta
+
+from __future__ import annotations
+from datetime import datetime, timedelta, timezone
+
+UTC = timezone.utc
 from typing import Any
 import uuid
 

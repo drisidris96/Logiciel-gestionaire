@@ -1,5 +1,7 @@
 """Phase 3 Unified Items (Products & Services), Hierarchical Categories, Units, and Activity Custom Fields router."""
 
+
+from __future__ import annotations
 from decimal import Decimal
 import math
 

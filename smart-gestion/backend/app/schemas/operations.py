@@ -1,5 +1,7 @@
 """Pydantic v2 schemas for Phase 7 (Travel Agency & Custom Document Templates), Phase 8 (Offline Edge Sync & Conflict Inspector), and Phase 10 (Encrypted Backups & Restore)."""
 
+
+from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any, Literal

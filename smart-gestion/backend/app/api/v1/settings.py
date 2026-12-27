@@ -1,5 +1,7 @@
 """Organization settings, DZD regional config, company logo/identity, and modular activation endpoints."""
 
+
+from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import select
 from sqlalchemy.orm import Session

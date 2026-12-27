@@ -1,5 +1,7 @@
 """Master REST API v1 router aggregating Phases 1 through 10 modules."""
 
+
+from __future__ import annotations
 from fastapi import APIRouter
 
 from app.api.v1 import (

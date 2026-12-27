@@ -1,6 +1,10 @@
 """Main Dashboard analytics endpoint querying real Decimal ledgers with multi-dimensional filters."""
 
-from datetime import UTC, date, datetime, time, timedelta
+
+from __future__ import annotations
+from datetime import date, datetime, time, timedelta, timezone
+
+UTC = timezone.utc
 from decimal import Decimal, ROUND_HALF_UP
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status

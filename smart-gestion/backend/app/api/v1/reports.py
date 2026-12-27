@@ -1,6 +1,10 @@
 """Phase 6 Unified Reports & Analytics Hub router: 12 Business & Financial Reports with Landscape A4 PDF and Excel (.xlsx) Export."""
 
-from datetime import UTC, date, datetime, time
+
+from __future__ import annotations
+from datetime import date, datetime, time, timezone
+
+UTC = timezone.utc
 from decimal import Decimal
 from zoneinfo import ZoneInfo
 

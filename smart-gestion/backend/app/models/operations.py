@@ -1,5 +1,7 @@
 """Generated printable documents, optional Travel Agency files, and offline sync deduplication log."""
 
+
+from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Any

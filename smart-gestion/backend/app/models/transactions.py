@@ -1,5 +1,7 @@
 """POS Sales, Purchases, Line Items, Payments, and Expenses financial models."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 

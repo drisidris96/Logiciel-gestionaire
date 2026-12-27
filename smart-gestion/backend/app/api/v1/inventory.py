@@ -1,5 +1,7 @@
 """Phase 5 Multi-Warehouse Inventory Management router: Warehouses, Stock Valuation, Entry/Exit/Adjustment/Damaged/Expired Operations, Atomic Transfers, Physical Inventory Counts, Immutable Stock Movements Ledger, and PDF Valuation Report."""
 
+
+from __future__ import annotations
 from decimal import Decimal
 import math
 

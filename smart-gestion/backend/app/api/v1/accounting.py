@@ -1,6 +1,10 @@
 """Phase 6 Accounting & Financial Management router: Configurable Financial Categories & Bank/CCP/Treasury Accounts, Expenses & Expense Voucher PDFs, Other Income, Cash/Bank Transfers, Customer & Supplier Debts, and Profit & Loss / Daily / Monthly / Branch Financial Summaries."""
 
-from datetime import UTC, date, datetime, time
+
+from __future__ import annotations
+from datetime import date, datetime, time, timezone
+
+UTC = timezone.utc
 from decimal import Decimal
 import uuid
 from zoneinfo import ZoneInfo

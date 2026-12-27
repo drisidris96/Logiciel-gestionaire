@@ -1,5 +1,7 @@
 """Pydantic schemas for authentication, RBAC profile, password change, and organization switching."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, Field

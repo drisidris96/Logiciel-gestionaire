@@ -1,5 +1,7 @@
 """Read-only access to per-organization custom document template settings."""
 
+
+from __future__ import annotations
 from reportlab.lib import colors
 from sqlalchemy import select
 from sqlalchemy.orm import Session

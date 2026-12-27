@@ -1,5 +1,7 @@
 """Phase 7 Travel Agency & Tourism Module + Custom Multilingual Document Templates router."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from zoneinfo import ZoneInfo

@@ -1,5 +1,7 @@
 """Phase 10 Encrypted Backups, Checksum Verification, USB/HDD Download, Disaster-Recovery Restore & Auto-Backup Schedule router."""
 
+
+from __future__ import annotations
 import base64
 from datetime import datetime
 import gzip

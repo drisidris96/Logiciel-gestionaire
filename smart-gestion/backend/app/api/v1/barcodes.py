@@ -1,5 +1,7 @@
 """Phase 3 Barcode Management router: EAN-13 & Code 128 generation, multi-barcode assignment, lookup, SVG preview, and PDF label export."""
 
+
+from __future__ import annotations
 from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response, status
 from sqlalchemy import or_, select

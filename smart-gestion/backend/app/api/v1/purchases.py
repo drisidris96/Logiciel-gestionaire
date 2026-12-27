@@ -1,5 +1,7 @@
 """Phase 5 Purchase Management router: Purchase Orders, Supplier Invoices & Receipts, Automatic Stock & Weighted Cost Updates, Supplier Debt Updates, Partial Payments, Purchase Returns, and A4 PDF Export."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 import math

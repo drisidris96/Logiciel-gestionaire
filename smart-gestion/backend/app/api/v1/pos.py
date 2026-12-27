@@ -1,6 +1,10 @@
 """Phase 4 Point of Sale (POS) router: Atomic checkout, row-locked inventory deduction, split/partial/credit payments, returns, authorized cancellations, daily reports, and vector PDF receipts/invoices."""
 
-from datetime import UTC, date, datetime, time
+
+from __future__ import annotations
+from datetime import date, datetime, time, timezone
+
+UTC = timezone.utc
 from decimal import Decimal
 import math
 from zoneinfo import ZoneInfo

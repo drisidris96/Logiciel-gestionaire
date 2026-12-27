@@ -1,5 +1,7 @@
 """Pydantic schemas for Organizations, Branches, and Business Activities management (Phase 2)."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from typing import Literal
 from pydantic import BaseModel, Field

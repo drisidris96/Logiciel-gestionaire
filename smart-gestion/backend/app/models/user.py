@@ -1,5 +1,7 @@
 """Users, roles, fine-grained permissions, role assignments, and immutable security audit logs."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from typing import Any
 

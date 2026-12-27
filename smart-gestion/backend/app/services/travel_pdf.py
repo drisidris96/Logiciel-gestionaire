@@ -1,5 +1,7 @@
 """Phase 7 Offline ReportLab PDF generator for Travel Agency & Tourism Vouchers (Flight, Hotel, Visa, Umrah, Hajj) honoring Custom Multilingual Document Templates."""
 
+
+from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 import io

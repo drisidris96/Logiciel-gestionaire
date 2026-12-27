@@ -1,5 +1,7 @@
 """Database engine and transactional SQLAlchemy 2.0 session provider."""
 
+
+from __future__ import annotations
 from collections.abc import Generator
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session, sessionmaker

@@ -18,10 +18,10 @@ if not exist "%CLIENT_DIR%\smart-gestion-client.ini" (
   ) > "%CLIENT_DIR%\smart-gestion-client.ini"
 )
 
-rem Start local SQLite server in background if not already running
-tasklist /FI "IMAGENAME eq SmartGestionServer.exe" 2>NUL | find /I "SmartGestionServer.exe" >NUL
+rem Start local SQLite server (Python 3.8 Win7 compatible) in background if not already running
+tasklist /FI "IMAGENAME eq SmartGestionServerWin7.exe" 2>NUL | find /I "SmartGestionServerWin7.exe" >NUL
 if errorlevel 1 (
-  start "" /B /D "%SERVER_DIR%" "%SERVER_DIR%\SmartGestionServer.exe"
+  start "" /B /D "%SERVER_DIR%" "%SERVER_DIR%\SmartGestionServerWin7.exe"
   timeout /t 3 /nobreak >NUL
 )
 

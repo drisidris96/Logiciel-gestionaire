@@ -1,6 +1,10 @@
 """Phase 4 Cash Register & Cashier Shift Session Management router (open, deposits/withdrawals, close & reconciliation)."""
 
-from datetime import UTC, datetime
+
+from __future__ import annotations
+from datetime import datetime, timezone
+
+UTC = timezone.utc
 from decimal import Decimal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status

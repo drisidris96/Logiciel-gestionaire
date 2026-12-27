@@ -133,8 +133,6 @@ jobs:
           iscc deploy\windows\installer\SmartGestion-Modern-Client.iss
           iscc /DARCH=x64 deploy\windows\installer\SmartGestion-Legacy-Client.iss
           iscc /DARCH=x86 deploy\windows\installer\SmartGestion-Legacy-Client.iss
-          iscc /DARCH=x64 deploy\windows\installer\SmartGestion-Win7-Standalone.iss
-          iscc /DARCH=x86 deploy\windows\installer\SmartGestion-Win7-Standalone.iss
           Get-FileHash release\installers\*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-File -FilePath release\installers\SHA256SUMS.txt -Encoding utf8
 
       - name: Test Complete Installer on Clean Windows Runner (No Docker)
@@ -190,7 +188,108 @@ jobs:
             smart-gestion/release/installers/SMART-GESTION-Modern-Client-Installer-x64.exe
             smart-gestion/release/installers/SMART-GESTION-Legacy-Client-Installer-x64.exe
             smart-gestion/release/installers/SMART-GESTION-Legacy-Client-Installer-x86.exe
-            smart-gestion/release/installers/SMART-GESTION-Win7-Standalone-Installer-x64.exe
-            smart-gestion/release/installers/SMART-GESTION-Win7-Standalone-Installer-x86.exe
             smart-gestion/release/installers/SHA256SUMS.txt
             smart-gestion/release/out/SmartGestion-v1.0.0-Central-Server-Win64.zip
+
+  build-win7-standalone:
+    needs: build-windows
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: pwsh
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.8 (32-bit x86 for Windows 7 SP1 x86 & x64)
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.8'
+          architecture: 'x86'
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build Frontend
+        working-directory: smart-gestion/frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Build SmartGestionServerWin7 (Python 3.8 x86 + SQLite)
+        working-directory: smart-gestion/backend
+        run: |
+          python -m pip install --upgrade pip
+          pip install "fastapi<0.116" "uvicorn[standard]<0.31" "sqlalchemy>=2.0.35,<2.1.0" "alembic>=1.13.3,<2.0.0" "pydantic>=2.9.0,<2.11.0" "pydantic-settings>=2.5.0,<2.8.0" "eval-type-backport>=0.2.0" "PyJWT>=2.9.0,<3.0.0" "bcrypt>=4.1.0,<5.0.0" "python-multipart>=0.0.12,<1.0.0" "reportlab>=4.2.0,<5.0.0" "arabic-reshaper>=3.0.0,<4.0.0" "python-bidi>=0.6.0,<1.0.0" "openpyxl>=3.1.0,<4.0.0" "cryptography>=42.0.0,<45.0.0" "pyinstaller<6.11"
+
+          pyinstaller --noconfirm --onedir --name SmartGestionServerWin7 `
+            --paths . `
+            --add-data "..\frontend\dist;frontend\dist" `
+            --add-data "alembic;alembic" `
+            --add-data "alembic.ini;." `
+            --collect-submodules app `
+            --collect-submodules uvicorn `
+            --hidden-import eval_type_backport `
+            --hidden-import uvicorn.logging `
+            --hidden-import uvicorn.loops.auto `
+            --hidden-import uvicorn.protocols.http.auto `
+            --hidden-import uvicorn.lifespan.on `
+            app\main.py
+
+          # Smoke-test SmartGestionServerWin7.exe with SQLite
+          [System.IO.File]::WriteAllText("dist\SmartGestionServerWin7\.env", "DATABASE_URL=sqlite:///smart_gestion.db`nENVIRONMENT=production`n", [System.Text.UTF8Encoding]::new($false))
+          $proc = Start-Process -FilePath "dist\SmartGestionServerWin7\SmartGestionServerWin7.exe" -WorkingDirectory "dist\SmartGestionServerWin7" -RedirectStandardError "win7_err.log" -PassThru
+          $ok = $false
+          for ($i = 0; $i -lt 25; $i++) {
+            Start-Sleep -Seconds 1
+            try {
+              $h = Invoke-RestMethod -Uri "http://127.0.0.1:8000/api/v1/health" -TimeoutSec 2
+              if ($h.database_status -eq "connected") {
+                Write-Host "SmartGestionServerWin7.exe SQLite Health OK:" ($h | ConvertTo-Json -Compress)
+                $ok = $true
+                break
+              }
+            } catch {}
+          }
+          Stop-Process -Id $proc.Id -Force -ErrorAction SilentlyContinue
+          Remove-Item "dist\SmartGestionServerWin7\.env", "dist\SmartGestionServerWin7\smart_gestion.db" -Force -ErrorAction SilentlyContinue
+          if (-not $ok) {
+            if (Test-Path "win7_err.log") { Get-Content "win7_err.log" }
+            throw "SmartGestionServerWin7.exe failed SQLite smoke test!"
+          }
+
+      - name: Build Legacy Electron Clients (x64 & x86)
+        working-directory: smart-gestion
+        run: |
+          New-Item -ItemType Directory -Force -Path build_legacy\app, release\electron | Out-Null
+          Copy-Item desktop\package.json, desktop\main.js, desktop\icon.png build_legacy\app\
+          Copy-Item -Recurse frontend\dist build_legacy\app\dist
+          node desktop\scripts\downlevel-legacy-css.mjs build_legacy\app\dist\assets
+
+          npx --yes @electron/packager@18.3.6 build_legacy\app "SMART-GESTION-Legacy-x64" `
+            --platform=win32 --arch=x64 --electron-version=22.3.27 --icon=desktop\icon.ico --asar --out=build_legacy\pkg --overwrite
+          npx --yes @electron/packager@18.3.6 build_legacy\app "SMART-GESTION-Legacy-x86" `
+            --platform=win32 --arch=ia32 --electron-version=22.3.27 --icon=desktop\icon.ico --asar --out=build_legacy\pkg --overwrite
+
+          Copy-Item -Recurse -Force "build_legacy\pkg\SMART-GESTION-Legacy-x64-win32-x64" "release\electron\"
+          Copy-Item -Recurse -Force "build_legacy\pkg\SMART-GESTION-Legacy-x86-win32-ia32" "release\electron\"
+
+      - name: Compile Win7 Standalone Installers (Inno Setup)
+        working-directory: smart-gestion
+        run: |
+          iscc /DARCH=x64 deploy\windows\installer\SmartGestion-Win7-Standalone.iss
+          iscc /DARCH=x86 deploy\windows\installer\SmartGestion-Win7-Standalone.iss
+
+      - name: Publish Win7 Standalone Installers to GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-win
+          name: SMART GESTION v1.0.0 (Windows Complete Installers)
+          draft: false
+          prerelease: true
+          files: |
+            smart-gestion/release/installers/SMART-GESTION-Win7-Standalone-Installer-x64.exe
+            smart-gestion/release/installers/SMART-GESTION-Win7-Standalone-Installer-x86.exe

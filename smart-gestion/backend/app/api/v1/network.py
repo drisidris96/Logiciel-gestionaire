@@ -3,7 +3,9 @@
 from __future__ import annotations
 
 import base64
-from datetime import UTC, datetime
+from datetime import datetime, timezone
+
+UTC = timezone.utc
 import hashlib
 import json
 from typing import Any

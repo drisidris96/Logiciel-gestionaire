@@ -49,8 +49,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 [Files]
 ; 1. Legacy Electron 22 Desktop Client
 Source: "..\..\..\release\electron\{#PkgDir}\*"; DestDir: "{app}\client"; Flags: ignoreversion recursesubdirs createallsubdirs
-; 2. Bundled Central Server (SQLite-ready)
-Source: "..\..\..\backend\dist\SmartGestionServer\*"; DestDir: "{app}\server"; Flags: ignoreversion recursesubdirs createallsubdirs
+; 2. Bundled Central Server (Python 3.8 x86 — Win7 SP1 compatible, SQLite-ready)
+Source: "..\..\..\backend\dist\SmartGestionServerWin7\*"; DestDir: "{app}\server"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; 3. Auto-Launcher & Documentation
 Source: "..\..\..\deploy\windows\start-win7-standalone.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\..\docs\INSTALLATION_GUIDE_AR.md"; DestDir: "{app}\docs"; Flags: ignoreversion

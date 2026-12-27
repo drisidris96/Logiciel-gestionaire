@@ -1,5 +1,7 @@
 """Phase 2 Employee CRUD, Role & Permission configuration, and Security Audit Logs router."""
 
+
+from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload

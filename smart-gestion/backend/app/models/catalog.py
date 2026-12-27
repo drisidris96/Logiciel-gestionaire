@@ -1,5 +1,7 @@
 """Catalog entities: Currencies, Units, ItemCategories, unified Items (products/services), and Barcodes."""
 
+
+from __future__ import annotations
 from decimal import Decimal
 from typing import Any
 

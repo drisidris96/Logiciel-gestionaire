@@ -1,5 +1,7 @@
 """Pydantic schemas for system & database health endpoint."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from pydantic import BaseModel
 

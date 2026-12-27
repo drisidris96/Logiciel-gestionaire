@@ -1,6 +1,10 @@
 """Declarative base and shared mixins for SMART GESTION relational schema."""
 
-from datetime import UTC, datetime
+
+from __future__ import annotations
+from datetime import datetime, timezone
+
+UTC = timezone.utc
 from decimal import Decimal
 import uuid
 

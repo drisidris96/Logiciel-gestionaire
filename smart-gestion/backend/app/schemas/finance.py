@@ -1,5 +1,7 @@
 """Pydantic v2 schemas for Phase 6 Customer Management, Accounting & Treasury, Expenses, Debts, and Multi-Report PDF/Excel Analytics."""
 
+
+from __future__ import annotations
 from datetime import date, datetime
 from decimal import Decimal
 from typing import Literal

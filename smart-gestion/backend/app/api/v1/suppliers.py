@@ -1,5 +1,7 @@
 """Phase 5 Supplier Management router: Profiles, Balances, Purchase/Payment History, Debt Settlements, Account Statements, and Statement PDF export."""
 
+
+from __future__ import annotations
 from datetime import datetime
 from decimal import Decimal
 from zoneinfo import ZoneInfo

@@ -1,5 +1,7 @@
 """Organization, branch, business activity, module activation, settings, and custom field models."""
 
+
+from __future__ import annotations
 from typing import Any
 from sqlalchemy import Boolean, ForeignKey, JSON, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship

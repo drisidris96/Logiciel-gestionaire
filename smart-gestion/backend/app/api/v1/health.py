@@ -1,6 +1,10 @@
 """System and PostgreSQL connectivity health check endpoint."""
 
-from datetime import UTC, datetime
+
+from __future__ import annotations
+from datetime import datetime, timezone
+
+UTC = timezone.utc
 
 from fastapi import APIRouter, Depends
 from sqlalchemy import text

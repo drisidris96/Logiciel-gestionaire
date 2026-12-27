@@ -1,5 +1,7 @@
 """Customer and Supplier commercial partner models with exact Decimal balances and credit limits."""
 
+
+from __future__ import annotations
 from decimal import Decimal
 from sqlalchemy import Boolean, ForeignKey, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
