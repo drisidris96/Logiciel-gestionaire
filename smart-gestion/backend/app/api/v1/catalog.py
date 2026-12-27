@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import List
 from decimal import Decimal
 import math
 
@@ -782,7 +784,7 @@ def _serialize_categories(db: Session, org_id: str) -> list[CategoryResponse]:
     ]
 
 
-@router.get("/categories", response_model=list[CategoryResponse])
+@router.get("/categories", response_model=List[CategoryResponse])
 def list_categories(
     ctx: AuthContext = Depends(require_permission("items.view")),
     db: Session = Depends(get_db),
@@ -939,7 +941,7 @@ def _serialize_units(db: Session, org_id: str) -> list[UnitResponse]:
     ]
 
 
-@router.get("/units", response_model=list[UnitResponse])
+@router.get("/units", response_model=List[UnitResponse])
 def list_units(
     ctx: AuthContext = Depends(require_permission("items.view")),
     db: Session = Depends(get_db),
@@ -1064,7 +1066,7 @@ def update_unit_post(
 # ---------------------------------------------------------------------------
 
 
-@router.get("/catalog/suppliers-lookup", response_model=list[SupplierLookupResponse])
+@router.get("/catalog/suppliers-lookup", response_model=List[SupplierLookupResponse])
 def list_suppliers_for_catalog(
     ctx: AuthContext = Depends(require_permission("items.view")),
     db: Session = Depends(get_db),
@@ -1081,7 +1083,7 @@ def list_suppliers_for_catalog(
     return [SupplierLookupResponse(id=s.id, code=s.code, company_name=s.company_name) for s in rows]
 
 
-@router.get("/catalog/custom-fields", response_model=list[CustomFieldDefinitionResponse])
+@router.get("/catalog/custom-fields", response_model=List[CustomFieldDefinitionResponse])
 def list_item_custom_fields(
     ctx: AuthContext = Depends(require_permission("items.view")),
     db: Session = Depends(get_db),

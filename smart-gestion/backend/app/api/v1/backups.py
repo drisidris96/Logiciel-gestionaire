@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import List
 import base64
 from datetime import datetime
 import gzip
@@ -113,7 +115,7 @@ def _meta_path(enc_path: Path) -> Path:
     return enc_path.with_suffix(enc_path.suffix + ".meta.json")
 
 
-@router.get("", response_model=list[BackupRecordResponse])
+@router.get("", response_model=List[BackupRecordResponse])
 def list_backups(
     ctx: AuthContext = Depends(require_permission("backups.manage")),
 ) -> list[BackupRecordResponse]:

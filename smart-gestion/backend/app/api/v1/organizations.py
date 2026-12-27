@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import List
 from decimal import Decimal
 from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy import func, select
@@ -68,7 +70,7 @@ def _serialize_branch(
     )
 
 
-@router.get("/organizations", response_model=list[OrganizationListItemResponse])
+@router.get("/organizations", response_model=List[OrganizationListItemResponse])
 def list_organizations(
     ctx: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
@@ -238,7 +240,7 @@ def create_organization(
     )
 
 
-@router.get("/branches", response_model=list[BranchDetailResponse])
+@router.get("/branches", response_model=List[BranchDetailResponse])
 def list_branches(
     ctx: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),
@@ -423,7 +425,7 @@ def update_branch(
     return _serialize_branch(db, branch, activities_by_id)
 
 
-@router.get("/business-activities", response_model=list[BusinessActivityResponse])
+@router.get("/business-activities", response_model=List[BusinessActivityResponse])
 def list_business_activities(
     _ctx: AuthContext = Depends(get_auth_context),
     db: Session = Depends(get_db),

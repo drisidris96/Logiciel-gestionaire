@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import List
 from datetime import datetime, timezone
 
 UTC = timezone.utc
@@ -140,7 +142,7 @@ def serialize_cash_session(db: Session, session: CashSession) -> CashSessionResp
     )
 
 
-@router.get("/cash-registers", response_model=list[PosRegisterSummary])
+@router.get("/cash-registers", response_model=List[PosRegisterSummary])
 def list_cash_registers(
     branch_id: str | None = Query(default=None),
     ctx: AuthContext = Depends(require_permission("cash_register.operate")),
@@ -210,7 +212,7 @@ def list_cash_registers(
     return out
 
 
-@router.get("/cash-sessions", response_model=list[CashSessionResponse])
+@router.get("/cash-sessions", response_model=List[CashSessionResponse])
 def list_cash_sessions(
     status_filter: str | None = Query(default=None, alias="status"),
     cash_register_id: str | None = Query(default=None),

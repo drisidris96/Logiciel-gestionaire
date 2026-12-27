@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import List
 from decimal import Decimal
 import math
 
@@ -175,7 +177,7 @@ def serialize_warehouses(db: Session, org_id: str, warehouses: list[Warehouse]) 
     return out
 
 
-@router.get("/warehouses", response_model=list[WarehouseResponse])
+@router.get("/warehouses", response_model=List[WarehouseResponse])
 def list_warehouses(
     include_inactive: bool = Query(default=True),
     ctx: AuthContext = Depends(require_permission("inventory.view")),

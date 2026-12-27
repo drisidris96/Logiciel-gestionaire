@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import List
 from datetime import datetime, timezone
 
 UTC = timezone.utc
@@ -319,7 +321,7 @@ def process_sync_batch(
     )
 
 
-@router.get("/operations", response_model=list[SyncOperationRecordResponse])
+@router.get("/operations", response_model=List[SyncOperationRecordResponse])
 def list_sync_operations(
     status_filter: str | None = Query(default=None),
     ctx: AuthContext = Depends(require_permission("backups.manage")),

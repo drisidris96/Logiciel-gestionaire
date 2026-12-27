@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import List
 from datetime import date, datetime, time, timezone
 
 UTC = timezone.utc
@@ -328,7 +330,7 @@ def _strip_acc_prefix(notes: str | None) -> str | None:
     return notes
 
 
-@router.get("/expenses", response_model=list[ExpenseResponse])
+@router.get("/expenses", response_model=List[ExpenseResponse])
 def list_expenses(
     branch_id: str | None = Query(default=None),
     category: str | None = Query(default=None),
@@ -586,7 +588,7 @@ def _parse_income_payment(pay: Payment, branches: dict[str, Branch]) -> IncomeRe
     )
 
 
-@router.get("/incomes", response_model=list[IncomeRecordResponse])
+@router.get("/incomes", response_model=List[IncomeRecordResponse])
 def list_other_incomes(
     ctx: AuthContext = Depends(require_permission("accounting.view")),
     db: Session = Depends(get_db),
@@ -701,7 +703,7 @@ def create_other_income(
     return _parse_income_payment(pay, {branch.id: branch})
 
 
-@router.get("/transfers", response_model=list[CashTransferRecordResponse])
+@router.get("/transfers", response_model=List[CashTransferRecordResponse])
 def list_cash_transfers(
     ctx: AuthContext = Depends(require_permission("accounting.view")),
     db: Session = Depends(get_db),

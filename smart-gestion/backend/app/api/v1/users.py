@@ -2,6 +2,8 @@
 
 
 from __future__ import annotations
+
+from typing import List
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
@@ -115,7 +117,7 @@ def _validate_assignments(
     return resolved
 
 
-@router.get("/users", response_model=list[EmployeeResponse])
+@router.get("/users", response_model=List[EmployeeResponse])
 def list_employees(
     search: str | None = Query(default=None),
     is_active: bool | None = Query(default=None),
@@ -374,7 +376,7 @@ def update_employee(
     return _serialize_employee(refreshed, branches_by_id)
 
 
-@router.get("/permissions", response_model=list[PermissionItem])
+@router.get("/permissions", response_model=List[PermissionItem])
 def list_permissions(
     _ctx: AuthContext = Depends(require_permission("users.view")),
     db: Session = Depends(get_db),
@@ -425,7 +427,7 @@ def _serialize_role(db: Session, role: Role, org_id: str) -> RoleDetailResponse:
     )
 
 
-@router.get("/roles", response_model=list[RoleDetailResponse])
+@router.get("/roles", response_model=List[RoleDetailResponse])
 def list_roles(
     ctx: AuthContext = Depends(require_permission("users.view")),
     db: Session = Depends(get_db),
@@ -570,7 +572,7 @@ def update_role_permissions(
     return _serialize_role(db, role, org_id)
 
 
-@router.get("/audit-logs", response_model=list[AuditLogItemResponse])
+@router.get("/audit-logs", response_model=List[AuditLogItemResponse])
 def list_audit_logs(
     action_prefix: str | None = Query(default=None),
     user_id: str | None = Query(default=None),
