@@ -94,9 +94,11 @@ jobs:
           Copy-Item -Recurse -Force "build_legacy\pkg\SMART-GESTION-Legacy-x64-win32-x64" "release\electron\"
           Copy-Item -Recurse -Force "build_legacy\pkg\SMART-GESTION-Legacy-x86-win32-ia32" "release\electron\"
 
-      - name: Compile Win7 Standalone Installers (Inno Setup)
+      - name: Download VC++ 2015-2022 Redistributable (x86) & Compile Win7 Standalone Installers
         working-directory: smart-gestion
         run: |
+          New-Item -ItemType Directory -Force -Path release\deps | Out-Null
+          Invoke-WebRequest -Uri "https://aka.ms/vs/17/release/vc_redist.x86.exe" -OutFile "release\deps\vc_redist.x86.exe"
           iscc /DARCH=x64 deploy\windows\installer\SmartGestion-Win7-Standalone.iss
           iscc /DARCH=x86 deploy\windows\installer\SmartGestion-Win7-Standalone.iss
 

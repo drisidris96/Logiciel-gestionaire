@@ -51,7 +51,9 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "..\..\..\release\electron\{#PkgDir}\*"; DestDir: "{app}\client"; Flags: ignoreversion recursesubdirs createallsubdirs
 ; 2. Bundled Central Server (Python 3.8 x86 — Win7 SP1 compatible, SQLite-ready)
 Source: "..\..\..\backend\dist\SmartGestionServerWin7\*"; DestDir: "{app}\server"; Flags: ignoreversion recursesubdirs createallsubdirs
-; 3. Auto-Launcher & Documentation
+; 3. Bundled Microsoft Visual C++ 2015-2022 Runtime (x86) for Windows 7 SP1 python38.dll
+Source: "..\..\..\release\deps\vc_redist.x86.exe"; DestDir: "{tmp}"; Flags: deleteafterinstall
+; 4. Auto-Launcher & Documentation
 Source: "..\..\..\deploy\windows\start-win7-standalone.bat"; DestDir: "{app}"; Flags: ignoreversion
 Source: "..\..\..\docs\INSTALLATION_GUIDE_AR.md"; DestDir: "{app}\docs"; Flags: ignoreversion
 Source: "..\..\..\docs\NETWORK_CONFIGURATION_GUIDE.md"; DestDir: "{app}\docs"; Flags: ignoreversion
@@ -63,6 +65,7 @@ Name: "{group}\{cm:UninstallProgram,SMART GESTION}"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\SMART GESTION"; Filename: "{app}\start-win7-standalone.bat"; IconFilename: "{app}\client\{#ExeName}"; Tasks: desktopicon
 
 [Run]
+Filename: "{tmp}\vc_redist.x86.exe"; Parameters: "/install /quiet /norestart"; Flags: runhidden waituntilterminated; StatusMsg: "Installing Microsoft Visual C++ Runtime (x86)..."
 Filename: "{app}\start-win7-standalone.bat"; Description: "Launch SMART GESTION"; Flags: nowait postinstall skipifsilent runhidden
 
 [Code]
