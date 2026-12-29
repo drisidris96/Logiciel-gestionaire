@@ -38,8 +38,8 @@ jobs:
         working-directory: smart-gestion/backend
         run: |
           python -m pip install --upgrade pip
-          pip install "fastapi<0.116" "uvicorn[standard]<0.31" "sqlalchemy>=2.0.35,<2.1.0" "alembic>=1.13.3,<2.0.0" "pydantic>=2.9.0,<2.11.0" "pydantic-settings>=2.5.0,<2.8.0" "eval-type-backport>=0.2.0" "backports.zoneinfo>=0.2.1" "tzdata" "PyJWT>=2.9.0,<3.0.0" "bcrypt==3.2.2" "python-multipart>=0.0.12,<1.0.0" "reportlab>=4.2.0,<5.0.0" "arabic-reshaper>=3.0.0,<4.0.0" "python-bidi>=0.6.0,<1.0.0" "openpyxl>=3.1.0,<4.0.0" "cryptography==38.0.4" "cffi<1.16" "pyinstaller<6.11"
-          python -c "import cryptography, bcrypt; print('cryptography:', cryptography.__version__, 'bcrypt:', bcrypt.__version__); assert cryptography.__version__ == '38.0.4' and bcrypt.__version__ == '3.2.2'"
+          pip install "fastapi<0.116" "uvicorn<0.31" "sqlalchemy>=2.0.35,<2.1.0" "alembic>=1.13.3,<2.0.0" "pydantic>=2.9.0,<2.11.0" "pydantic-settings>=2.5.0,<2.8.0" "eval-type-backport>=0.2.0" "backports.zoneinfo>=0.2.1" "tzdata" "PyJWT>=2.9.0,<3.0.0" "bcrypt==3.2.2" "python-multipart>=0.0.12,<1.0.0" "reportlab>=4.2.0,<5.0.0" "arabic-reshaper>=3.0.0,<4.0.0" "python-bidi==0.4.2" "openpyxl>=3.1.0,<4.0.0" "cryptography==38.0.4" "cffi<1.16" "pyinstaller<6.11"
+          python -c "import cryptography, bcrypt, bidi; print('cryptography:', cryptography.__version__, 'bcrypt:', bcrypt.__version__, 'bidi:', bidi.__file__); assert cryptography.__version__ == '38.0.4' and bcrypt.__version__ == '3.2.2'"
 
           pyinstaller --noconfirm --onedir --name SmartGestionServerWin7 `
             --paths . `
@@ -56,6 +56,9 @@ jobs:
             --hidden-import uvicorn.protocols.http.auto `
             --hidden-import uvicorn.lifespan.on `
             app\main.py
+
+          # Audit every .pyd/.dll in dist\SmartGestionServerWin7 for Win8+ only DLLs (fail fast if any found)
+          python -c "import os, sys; bad=[]; [bad.append((os.path.relpath(os.path.join(r,f),'dist/SmartGestionServerWin7'), k.decode())) for r,_,fs in os.walk('dist/SmartGestionServerWin7') for f in fs if f.lower().endswith(('.pyd','.dll')) for k in (b'bcryptprimitives.dll', b'api-ms-win-core-path-l1-1-0.dll') if k in open(os.path.join(r,f),'rb').read().lower()]; print('Win8+ DLL audit:', bad or 'CLEAN (0 Win8+ DLLs)'); sys.exit(1 if bad else 0)"
 
           # Smoke-test SmartGestionServerWin7.exe with SQLite
           [System.IO.File]::WriteAllText("dist\SmartGestionServerWin7\.env", "DATABASE_URL=sqlite:///smart_gestion.db`nENVIRONMENT=production`n", [System.Text.UTF8Encoding]::new($false))
