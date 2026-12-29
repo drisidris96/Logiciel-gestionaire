@@ -223,8 +223,8 @@ jobs:
         working-directory: smart-gestion/backend
         run: |
           python -m pip install --upgrade pip
-          pip install "fastapi<0.116" "uvicorn[standard]<0.31" "sqlalchemy>=2.0.35,<2.1.0" "alembic>=1.13.3,<2.0.0" "pydantic>=2.9.0,<2.11.0" "pydantic-settings>=2.5.0,<2.8.0" "eval-type-backport>=0.2.0" "backports.zoneinfo>=0.2.1" "tzdata" "PyJWT>=2.9.0,<3.0.0" "bcrypt>=4.1.0,<5.0.0" "python-multipart>=0.0.12,<1.0.0" "reportlab>=4.2.0,<5.0.0" "arabic-reshaper>=3.0.0,<4.0.0" "python-bidi>=0.6.0,<1.0.0" "openpyxl>=3.1.0,<4.0.0" "cryptography==38.0.4" "cffi<1.16" "pyinstaller<6.11"
-          python -c "import cryptography; print('cryptography:', cryptography.__version__); assert cryptography.__version__ == '38.0.4'"
+          pip install "fastapi<0.116" "uvicorn[standard]<0.31" "sqlalchemy>=2.0.35,<2.1.0" "alembic>=1.13.3,<2.0.0" "pydantic>=2.9.0,<2.11.0" "pydantic-settings>=2.5.0,<2.8.0" "eval-type-backport>=0.2.0" "backports.zoneinfo>=0.2.1" "tzdata" "PyJWT>=2.9.0,<3.0.0" "bcrypt==3.2.2" "python-multipart>=0.0.12,<1.0.0" "reportlab>=4.2.0,<5.0.0" "arabic-reshaper>=3.0.0,<4.0.0" "python-bidi>=0.6.0,<1.0.0" "openpyxl>=3.1.0,<4.0.0" "cryptography==38.0.4" "cffi<1.16" "pyinstaller<6.11"
+          python -c "import cryptography, bcrypt; print('cryptography:', cryptography.__version__, 'bcrypt:', bcrypt.__version__); assert cryptography.__version__ == '38.0.4' and bcrypt.__version__ == '3.2.2'"
 
           pyinstaller --noconfirm --onedir --name SmartGestionServerWin7 `
             --paths . `
